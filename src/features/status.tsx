@@ -1,12 +1,13 @@
-'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+
 import { NeumorphicCard } from '@/components/NeumorphicCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Navigation } from '@/components/Navigation';
 import { BrandPaw } from '@/components/BookingUI';
 import { BookingStatus, ServiceType } from '@/types/booking';
-import { GROOMING_STAGES, STORE_INFO } from '@/lib/constants';
+import { GROOMING_STAGES, WEIGHT_RANGES } from '@/lib/constants';
+import { estimateRemaining, STORE_INFO } from '@/lib/eta';
 
 function parseText(value: any): string {
   if (!value) return '';
@@ -20,48 +21,17 @@ function parseText(value: any): string {
 function calculateProgress(booking: any): number {
   if (!booking) return 0;
   if (booking.status === BookingStatus.COMPLETED) return 100;
-  if (typeof booking.progress === 'number' && Number.isFinite(booking.progress)) {
-    return Math.max(0, Math.min(100, Math.round(booking.progress)));
+  // 优先用飞书已存嘅进度
+  if (typeof booking.progress === 'number' && Number.isFinite(booking.progress) && booking.progress > 0) {
+    return Math.round(Math.min(100, booking.progress));
   }
   const serviceType = parseText(booking.serviceType) || 'standard';
   const steps = GROOMING_STAGES[serviceType as ServiceType];
   if (!steps || booking.currentStep === 0) return 0;
+  if (booking.status === BookingStatus.COMPLETED) return 100;
   const currentIndex = booking.currentStep - 1;
   if (currentIndex < 0 || currentIndex >= steps.length) return 0;
   return Math.round((currentIndex / steps.length) * 100);
-}
-
-function estimateCompletion(booking: any, progress: number): { remainingMinutes: number | null; finishTimeText: string | null; label: string } {
-  if (!booking) return { remainingMinutes: null, finishTimeText: null, label: '等待确认' };
-  const serviceType = parseText(booking.serviceType) as ServiceType;
-  if (serviceType === ServiceType.BOARDING) {
-    return { remainingMinutes: null, finishTimeText: null, label: '寄养中 · 按门店安排' };
-  }
-  if (booking.status === BookingStatus.COMPLETED) {
-    return { remainingMinutes: 0, finishTimeText: null, label: '已完成，可以来接毛孩子啦' };
-  }
-  const steps = GROOMING_STAGES[serviceType] || GROOMING_STAGES[ServiceType.STANDARD_WASH];
-  const totalMinutes = steps.reduce((sum, s) => sum + s.durationMinutes, 0);
-  if (booking.status === BookingStatus.PENDING || booking.status === BookingStatus.ACCEPTED) {
-    return { remainingMinutes: totalMinutes, finishTimeText: null, label: `等待开始 · 预计全程约 ${totalMinutes} 分钟` };
-  }
-
-  let remainingMinutes: number;
-  if (typeof booking.progress === 'number' && Number.isFinite(booking.progress)) {
-    remainingMinutes = Math.max(1, Math.round(totalMinutes * (1 - Math.min(100, Math.max(0, progress)) / 100)));
-  } else {
-    const currentIndex = Math.max(0, (Number(booking.currentStep) || 1) - 1);
-    remainingMinutes = steps.slice(currentIndex).reduce((sum, s) => sum + s.durationMinutes, 0);
-  }
-
-  const finishDate = new Date(Date.now() + remainingMinutes * 60 * 1000);
-  const hh = String(finishDate.getHours()).padStart(2, '0');
-  const mm = String(finishDate.getMinutes()).padStart(2, '0');
-  return {
-    remainingMinutes,
-    finishTimeText: `${hh}:${mm}`,
-    label: `仲有约 ${remainingMinutes} 分钟搞掂`,
-  };
 }
 
 function getCurrentStepName(booking: any): string {
@@ -77,21 +47,17 @@ function getCurrentStepName(booking: any): string {
 
 
 
-function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string }) {
-  const [bookingId, setBookingId] = useState<string | null>(initialBookingId ?? null);
+function StatusPageContent() {
+  const [bookingId, setBookingId] = useState<string | null | undefined>(undefined);
+  useEffect(() => { setBookingId(new URLSearchParams(window.location.search).get('booking')); }, []);
 
-  useEffect(() => {
-    if (!initialBookingId && typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      setBookingId(params.get('booking'));
-    }
-  }, [initialBookingId]);
   
   const [booking, setBooking] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (bookingId === undefined) return;
     if (!bookingId) {
       setError('缺少预约编号参数');
       setLoading(false);
@@ -100,7 +66,7 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
 
     const fetchData = async () => {
       try {
-        const res = await fetch(`/api/bookings?id=${encodeURIComponent(bookingId)}`);
+        const res = await fetch(`/api/public/bookings?id=${encodeURIComponent(bookingId)}`);
         if (res.ok) {
           const data = await res.json();
           setBooking(data);
@@ -120,6 +86,7 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
     const interval = setInterval(fetchData, 15000);
     return () => clearInterval(interval);
   }, [bookingId]);
+
 
   if (loading) {
     return (
@@ -169,14 +136,27 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
 
   const progress = calculateProgress(booking);
   const currentStepName = getCurrentStepName(booking);
-  const eta = estimateCompletion(booking, progress);
+  const eta = estimateRemaining({
+    serviceType: parseText(booking.serviceType),
+    currentStep: booking.currentStep,
+    progress: booking.progress,
+    status: booking.status,
+  });
+  const etaText = (() => {
+    if (!eta) return '';
+    if (booking.status === BookingStatus.COMPLETED) return '已经搞掂，可以来接毛孩啦';
+    if (!eta.started) return `开始后约需 ${eta.totalMinutes} 分钟`;
+    const done = new Date(Date.now() + eta.remainingMinutes * 60000);
+    const hhmm = `${String(done.getHours()).padStart(2, '0')}:${String(done.getMinutes()).padStart(2, '0')}`;
+    return `预计 ${hhmm} 完成（约仲有 ${eta.remainingMinutes} 分钟）`;
+  })();
 
   return (
     <div className="min-h-screen bg-brand-v3-cream p-4 pb-24">
       <div className="max-w-lg mx-auto space-y-4">
         
         <div className="text-center py-4">
-          <h1 className="text-xl font-bold text-gray-900">宠物专属状态页</h1>
+          <h1 className="text-xl font-bold text-gray-900">{parseText(booking.petName)}的洗护进度</h1>
           <p className="text-xs text-gray-500 mt-1">实时追踪洗护进度</p>
         </div>
 
@@ -194,18 +174,12 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
             <p className="text-sm text-gray-500 mt-1">{parseText(booking.serviceType)}</p>
           </div>
 
-          <div className="mb-4 rounded-xl bg-brand-v3-surface/80 border border-brand-v3-gold/30 px-4 py-3 flex items-center justify-between gap-2">
-            <div>
-              <p className="text-xs text-gray-500">预计完成 / 仲有几耐搞掂</p>
-              <p className="text-sm font-semibold text-brand-v3-navy mt-0.5">{eta.label}</p>
+          {etaText && (
+            <div className="mb-4 rounded-xl bg-white px-4 py-3 text-center border border-[#E6DCCB]">
+              <p className="text-xs text-gray-400">预计完成时间</p>
+              <p className="text-base font-semibold text-brand-v3-navy mt-0.5">{etaText}</p>
             </div>
-            {eta.finishTimeText && (
-              <div className="text-right shrink-0">
-                <p className="text-[11px] text-gray-400">预计完成时间</p>
-                <p className="text-lg font-bold font-mono text-brand-v3-terracotta">{eta.finishTimeText}</p>
-              </div>
-            )}
-          </div>
+          )}
 
           <div className="mb-4">
             <div className="flex justify-between text-sm mb-2">
@@ -299,24 +273,28 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
         </NeumorphicCard>
 
         <NeumorphicCard>
-          <h3 className="text-sm font-semibold text-gray-900 mb-3">门店联系信息</h3>
-          <div className="space-y-2.5 text-sm">
-            <div className="flex items-start justify-between gap-3">
-              <span className="text-xs text-gray-400 shrink-0">门店地址</span>
-              <span className="text-right text-gray-800 font-medium">{STORE_INFO.address}</span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-gray-400 shrink-0">联系电话</span>
-              <a href={`tel:${STORE_INFO.phone.replace(/\s/g, '')}`} className="text-brand-v3-info font-medium">
-                {STORE_INFO.phone}
-              </a>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-gray-400 shrink-0">门店微信</span>
-              <span className="text-gray-800 font-mono">{STORE_INFO.wechat}</span>
+          <h3 className="text-sm font-semibold text-gray-900 mb-3">有问题？联系门店</h3>
+          <div className="space-y-2 text-sm">
+            <a href={`tel:${STORE_INFO.phone.replace(/\s/g, '')}`} className="flex items-center justify-between rounded-xl bg-gray-50 p-3">
+              <span className="text-gray-400 text-xs">电话</span>
+              <span className="font-medium text-brand-v3-navy">{STORE_INFO.phone}</span>
+            </a>
+            {STORE_INFO.wechat && (
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-3">
+                <span className="text-gray-400 text-xs">微信</span>
+                <span className="font-medium text-gray-900">{STORE_INFO.wechat}</span>
+              </div>
+            )}
+            <div className="rounded-xl bg-gray-50 p-3">
+              <p className="text-gray-400 text-xs">地址</p>
+              <p className="font-medium text-gray-900 mt-0.5">{STORE_INFO.address}</p>
             </div>
           </div>
         </NeumorphicCard>
+
+        <p className="text-xs text-gray-400 text-center px-4">
+          此页面每 15 秒自动更新，可随时打开查看最新状态
+        </p>
       </div>
       
       <Navigation currentPage="home" />

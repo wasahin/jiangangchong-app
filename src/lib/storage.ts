@@ -233,8 +233,9 @@ export function updateBooking(id: string, updates: Partial<Booking>): Booking | 
   const index = bookings.findIndex(b => b.id === id);
   
   if (index === -1) return undefined;
+  const existing = bookings[index];
+  if (!existing) return undefined;
   
-  const existing = bookings[index]!;
   bookings[index] = {
     ...existing,
     ...updates,

@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * 员工会话 — 用密码换取服务端签发的 staff token
  *

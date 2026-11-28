@@ -3,10 +3,10 @@ import { Booking, ServiceType } from '@/types/booking';
 /**
  * 预约 API 客户端（飞书多维表格为唯一数据源）
  *
- * - 顾客端提交：POST /api/bookings —— 服务端写入飞书并校验后才返回 201；
+ * - 顾客端提交：POST /api/public/bookings —— 服务端写入飞书并校验后才返回 201；
  *   写入失败会返回 5xx，调用方必须显示错误提示，不得当作成功。
- * - 员工端读取：GET /api/bookings?scope=staff —— 需要 Bearer token。
- * - 员工端更新：PUT /api/bookings —— 需要 Bearer token，更新同一笔记录。
+ * - 员工端读取：GET /api/public/bookings?scope=staff —— 需要 Bearer token。
+ * - 员工端更新：PUT /api/public/bookings —— 需要 Bearer token，更新同一笔记录。
  */
 
 export class BookingApiError extends Error {
@@ -56,7 +56,7 @@ export interface SubmitBookingPayload {
 export async function submitBooking(payload: SubmitBookingPayload): Promise<Booking> {
   let res: Response;
   try {
-    res = await fetch('/api/bookings', {
+    res = await fetch('/api/public/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -83,7 +83,7 @@ export interface StaffSession {
 
 /** 员工登录：用密码换服务端签发的 token。 */
 export async function loginStaff(password: string): Promise<StaffSession> {
-  const res = await fetch('/api/staff-session', {
+  const res = await fetch('/api/public/staff-session', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
@@ -96,7 +96,7 @@ export async function loginStaff(password: string): Promise<StaffSession> {
 
 /** 员工端拉取全部预约（跨浏览器/跨设备）。 */
 export async function fetchStaffBookings(token: string): Promise<Booking[]> {
-  const res = await fetch('/api/bookings?scope=staff', {
+  const res = await fetch('/api/public/bookings?scope=staff', {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) {
@@ -112,7 +112,7 @@ export async function updateBookingRemote(
   id: string,
   updates: Partial<Booking>,
 ): Promise<Booking> {
-  const res = await fetch('/api/bookings', {
+  const res = await fetch('/api/public/bookings', {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',

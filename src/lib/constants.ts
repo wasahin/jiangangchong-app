@@ -59,10 +59,3 @@ export const PHASES = [
   { id: 3, name: '服务进行中' },
   { id: 4, name: '服务完成' }
 ];
-
-export const STORE_INFO = {
-  name: '金刚宠宠物美容',
-  address: '中山市西区街道蓝波路9号 ART印象岐江2号楼8-9卡',
-  phone: '189 3874 0443',
-  wechat: '金刚宠',
-};

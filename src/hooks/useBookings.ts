@@ -14,7 +14,7 @@ import {
   shareToWeChat
 } from '@/lib/storage';
 import { GROOMING_STAGES } from '@/lib/constants';
-import { sendWeChatNotification, sendStatusUpdate } from '@/lib/feishu';
+import { sendWeChatNotification, sendStatusUpdate } from '@/lib/notifications';
 import {
   submitBooking,
   fetchStaffBookings,
@@ -229,7 +229,7 @@ export function useBooking(id: string) {
 
   const fetchBooking = async () => {
     try {
-      const res = await fetch(`/api/bookings?id=${encodeURIComponent(id)}`);
+      const res = await fetch(`/api/public/bookings?id=${encodeURIComponent(id)}`);
       if (res.ok) {
         const data = await res.json();
         return data;
