@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StaffRouteImport } from './routes/staff'
+import { Route as StatusRouteImport } from './routes/status'
+import { Route as YellowwhiteRouteImport } from './routes/yellowwhite'
+import { Route as ApiBookingsRouteImport } from './routes/api/bookings'
+import { Route as ApiRoomsRouteImport } from './routes/api/rooms'
+import { Route as ApiStaffSessionRouteImport } from './routes/api/staff-session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const YellowwhiteRoute = YellowwhiteRouteImport.update({
+  id: '/yellowwhite',
+  path: '/yellowwhite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBookingsRoute = ApiBookingsRouteImport.update({
+  id: '/api/bookings',
+  path: '/api/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRoomsRoute = ApiRoomsRouteImport.update({
+  id: '/api/rooms',
+  path: '/api/rooms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStaffSessionRoute = ApiStaffSessionRouteImport.update({
+  id: '/api/staff-session',
+  path: '/api/staff-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/staff': typeof StaffRoute
+  '/status': typeof StatusRoute
+  '/yellowwhite': typeof YellowwhiteRoute
+  '/api/bookings': typeof ApiBookingsRoute
+  '/api/rooms': typeof ApiRoomsRoute
+  '/api/staff-session': typeof ApiStaffSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/staff': typeof StaffRoute
+  '/status': typeof StatusRoute
+  '/yellowwhite': typeof YellowwhiteRoute
+  '/api/bookings': typeof ApiBookingsRoute
+  '/api/rooms': typeof ApiRoomsRoute
+  '/api/staff-session': typeof ApiStaffSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/staff': typeof StaffRoute
+  '/status': typeof StatusRoute
+  '/yellowwhite': typeof YellowwhiteRoute
+  '/api/bookings': typeof ApiBookingsRoute
+  '/api/rooms': typeof ApiRoomsRoute
+  '/api/staff-session': typeof ApiStaffSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/staff'
+    | '/status'
+    | '/yellowwhite'
+    | '/api/bookings'
+    | '/api/rooms'
+    | '/api/staff-session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/staff'
+    | '/status'
+    | '/yellowwhite'
+    | '/api/bookings'
+    | '/api/rooms'
+    | '/api/staff-session'
+  id:
+    | '__root__'
+    | '/'
+    | '/staff'
+    | '/status'
+    | '/yellowwhite'
+    | '/api/bookings'
+    | '/api/rooms'
+    | '/api/staff-session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StaffRoute: typeof StaffRoute
+  StatusRoute: typeof StatusRoute
+  YellowwhiteRoute: typeof YellowwhiteRoute
+  ApiBookingsRoute: typeof ApiBookingsRoute
+  ApiRoomsRoute: typeof ApiRoomsRoute
+  ApiStaffSessionRoute: typeof ApiStaffSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/yellowwhite': {
+      id: '/yellowwhite'
+      path: '/yellowwhite'
+      fullPath: '/yellowwhite'
+      preLoaderRoute: typeof YellowwhiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bookings': {
+      id: '/api/bookings'
+      path: '/api/bookings'
+      fullPath: '/api/bookings'
+      preLoaderRoute: typeof ApiBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rooms': {
+      id: '/api/rooms'
+      path: '/api/rooms'
+      fullPath: '/api/rooms'
+      preLoaderRoute: typeof ApiRoomsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/staff-session': {
+      id: '/api/staff-session'
+      path: '/api/staff-session'
+      fullPath: '/api/staff-session'
+      preLoaderRoute: typeof ApiStaffSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StaffRoute: StaffRoute,
+  StatusRoute: StatusRoute,
+  YellowwhiteRoute: YellowwhiteRoute,
+  ApiBookingsRoute: ApiBookingsRoute,
+  ApiRoomsRoute: ApiRoomsRoute,
+  ApiStaffSessionRoute: ApiStaffSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,104 @@
+{
+  "source": "code-archive",
+  "archive": "jiangangchong-app-main.zip",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "Next.js App Router (/, /staff, /status, /yellowwhite), React components, hooks, Tailwind v3 theme",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "schema",
+      "source": "Feishu (Lark) Bitable external table",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "records",
+      "source": "Feishu (Lark) Bitable rows",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Live records load once Feishu credentials are configured"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Shared staff password with HMAC-signed Bearer token (/api/staff-session)",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Configure STAFF_PASSWORD and STAFF_TOKEN_SECRET to verify live staff login"
+    },
+    {
+      "capability": "authorization",
+      "source": "Public booking submit & room status; Bearer-protected staff reads/updates",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "Static public/ assets (logos, promo images, runningdog.gif, house.png, pet-health-card.html)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "external_providers",
+      "source": "Feishu Open API (open.feishu.cn)",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Configure Feishu credentials to verify live Bitable read/write"
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "Cloudflare Pages Functions: /api/bookings, /api/rooms, /api/staff-session",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "callbacks",
+      "source": "none",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "webhooks",
+      "source": "none",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "schedules",
+      "source": "none",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "none"
+    },
+    {
+      "capability": "secrets",
+      "source": "NEXT_PUBLIC_FEISHU_APP_ID, FEISHU_APP_SECRET, NEXT_PUBLIC_FEISHU_BASE_ID, NEXT_PUBLIC_FEISHU_TABLE_ID, STAFF_PASSWORD, STAFF_TOKEN_SECRET",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Request required Feishu and staff secrets via secure secret form when ready for live verification"
+    },
+    {
+      "capability": "cutover",
+      "source": "Cloudflare Pages deployment (jiangangchong-app.pages.dev)",
+      "outcome": "pending",
+      "status": "pending",
+      "next_action": "Publish app and configure secrets to cut over from Cloudflare Pages"
+    },
+    {
+      "capability": "verification",
+      "source": "Build, routes (/, /staff, /status, /yellowwhite), API endpoints",
+      "outcome": "verify",
+      "status": "verified",
+      "next_action": "Live Feishu sync and staff login verification pending required secrets"
+    }
+  ]
+}
