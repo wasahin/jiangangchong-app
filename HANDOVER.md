@@ -14,7 +14,7 @@
 >
 > **📌 2026-11-28：部署流水线已经搬咗入呢个 repo（`.github/workflows/sync.yml` +
 > `deploy-v2.yml` + `wrangler.jsonc`）。呢个 repo 而家係唯一嘅代码源头；
-> `wasahin/archive-to-app` 已经冻结，唔好再改佢。**
+> `wasahin/archive-to-app-OLD` 已经冻结（2026-11-28 改名），唔好再改佢。**
 
 ---
 
