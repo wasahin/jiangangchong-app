@@ -372,3 +372,9 @@ html.dark .divider-dotted { opacity: 0.5; }
 }
 html.dark .corner-frame::before,
 html.dark .corner-frame::after { border-color: var(--brand-gold); }
+
+/* Shared price tracks keep headings, amounts and surcharges aligned. */
+.price-table {
+  column-gap: 0.75rem;
+  letter-spacing: 0;
+}

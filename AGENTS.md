@@ -41,3 +41,4 @@ use the editor.
 - `verify/` is the acceptance suite (85 static contract + 132 mobile + 23 room E2E +
   13 live). Run `cd verify && npm install && npm run contract` after every change; it
   takes seconds and needs no network.
+- Price tables share parent grid tracks through subgrid so all row amounts and headers stay aligned, including surcharge rows.

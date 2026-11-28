@@ -926,10 +926,12 @@ export default function CustomerPage() {
           </div>
 
           {/* 用 grid 唔用 table：手機上面欄位唔會俾價錢欄壓到逐隻字斷行 */}
-          <div className="mt-4">
+          <div
+            className="price-table mt-4 grid"
+            style={{ gridTemplateColumns: `minmax(0,1fr) repeat(${current.columns.length}, max-content)` }}
+          >
             <div
-              className="grid gap-x-3 pb-2 border-b border-brand-v3-gold/30 items-baseline"
-              style={{ gridTemplateColumns: `minmax(0,1fr) repeat(${current.columns.length}, auto)` }}
+              className="col-span-full grid grid-cols-subgrid gap-x-3 pb-2 border-b border-brand-v3-gold/30 items-baseline"
             >
               <span className="text-[13px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">{current.labelHeader}</span>
               {current.columns.map((col) => (
@@ -942,8 +944,7 @@ export default function CustomerPage() {
             {current.rows.map((row) => (
               <div
                 key={row.label}
-                className="grid gap-x-3 py-2.5 border-b border-brand-v3-gold/15 items-baseline"
-                style={{ gridTemplateColumns: `minmax(0,1fr) repeat(${current.columns.length}, auto)` }}
+                className="col-span-full grid grid-cols-subgrid gap-x-3 py-2.5 border-b border-brand-v3-gold/15 items-baseline"
               >
                 <span className="text-[16px] sm:text-[17px] leading-snug text-brand-v3-ink">
                   {row.label}
@@ -952,7 +953,7 @@ export default function CustomerPage() {
                 {row.values.map((value, i) => (
                   <span
                     key={i}
-                    className={`text-[16px] sm:text-[17px] font-semibold text-right whitespace-nowrap ${
+                    className={`text-[16px] sm:text-[17px] font-semibold tabular-nums text-right whitespace-nowrap ${
                       row.accent ? 'text-brand-v3-terracotta' : 'text-brand-v3-navy'
                     }`}
                   >
