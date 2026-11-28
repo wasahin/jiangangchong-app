@@ -48,6 +48,127 @@ function CopyStatusLinkButton({ booking, wide = false }: { booking: Booking; wid
   );
 }
 
+/** 今日房态板 + 今日入住／退房清单（§7.3，复用现有 PUT 与 /api/public/rooms，不新增飞书字段） */
+function StaffRoomBoard({
+  bookings,
+  onAccept,
+  onPush,
+  onComplete,
+}: {
+  bookings: Booking[];
+  onAccept: (id: string) => void;
+  onPush: (id: string) => void;
+  onComplete: (id: string) => void;
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [rooms, setRooms] = useState<RoomInfo[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/public/rooms?date=${encodeURIComponent(today)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && Array.isArray(d?.rooms)) setRooms(d.rooms);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [today, bookings]);
+
+  const boarding = bookings.filter(
+    (b) => b.serviceType === ServiceType.BOARDING && b.status !== BookingStatus.CANCELLED,
+  );
+  const parseRoom = (b: Booking) => {
+    const m = (b.notes || '').match(ROOM_LINE);
+    return { room: m?.[1]?.trim() || '未排房', checkOut: m?.[2] || '' };
+  };
+  const checkIns = boarding.filter((b) => (b.bookingDateTime || '').split(' ')[0] === today);
+  const checkOuts = boarding.filter((b) => parseRoom(b).checkOut === today);
+
+  const renderAction = (b: Booking) => {
+    if (b.status === BookingStatus.PENDING) {
+      return <Button size="small" onClick={() => onAccept(b.id)}>接受入住</Button>;
+    }
+    if (b.status === BookingStatus.ACCEPTED) {
+      return <Button size="small" onClick={() => onPush(b.id)}>开始寄养</Button>;
+    }
+    if (b.status === BookingStatus.IN_SERVICE) {
+      return <Button size="small" variant="secondary" onClick={() => onComplete(b.id)}>办理退房</Button>;
+    }
+    return null;
+  };
+
+  return (
+    <NeumorphicCard className="mb-6">
+      <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <h2 className="text-base font-semibold text-gray-900">今日房态板（{today}）</h2>
+        <span className="text-xs text-gray-500">绿灯=空房 · 红灯=占用</span>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
+        {ROOM_NAMES.map((name) => {
+          const info = rooms.find((r) => r.name === name);
+          const occupied = info ? info.occupied : false;
+          return (
+            <div
+              key={name}
+              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm"
+            >
+              <span className="font-medium text-gray-900">{name}</span>
+              <span className="flex items-center gap-1.5 text-xs">
+                <span
+                  className={`inline-block h-2.5 w-2.5 rounded-full ${occupied ? 'bg-red-500' : 'bg-emerald-500'}`}
+                />
+                <span className={occupied ? 'text-red-600' : 'text-emerald-600'}>
+                  {occupied ? '占用' : '空房'}
+                </span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-2">今日入住（{checkIns.length}）</p>
+          {checkIns.length === 0 ? (
+            <p className="text-xs text-gray-400">今日暂无寄养入住</p>
+          ) : (
+            <div className="space-y-2">
+              {checkIns.map((b) => (
+                <div key={b.id} className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-900 truncate">{b.petName} · {parseRoom(b).room}</p>
+                    <p className="text-xs text-gray-500">{b.status}</p>
+                  </div>
+                  {renderAction(b)}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-gray-500 mb-2">今日退房（{checkOuts.length}）</p>
+          {checkOuts.length === 0 ? (
+            <p className="text-xs text-gray-400">今日暂无寄养退房</p>
+          ) : (
+            <div className="space-y-2">
+              {checkOuts.map((b) => (
+                <div key={b.id} className="flex items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-900 truncate">{b.petName} · {parseRoom(b).room}</p>
+                    <p className="text-xs text-gray-500">{b.status}</p>
+                  </div>
+                  {renderAction(b)}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </NeumorphicCard>
+  );
+}
+
 function RoomAssign({
   booking,
   token,
@@ -336,6 +457,12 @@ export default function StaffPage() {
           <p className="mt-1 text-red-600">{serverError}</p>
         </div>
       )}
+      <StaffRoomBoard
+        bookings={[...pendingBookings, ...acceptedBookings, ...activeBookings]}
+        onAccept={acceptBooking}
+        onPush={pushToServiceBoard}
+        onComplete={finishService}
+      />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column - Pending & Accepted */}
           <div className="space-y-6">

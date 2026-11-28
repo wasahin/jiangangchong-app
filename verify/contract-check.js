@@ -257,4 +257,13 @@ check('PROMOS 有 4 张卡', (promosBlock.match(/id: '[a-z-]+',/g) || []).length
 check('冇 CDN 资产依赖（self-host 都唔会断图）', !/asset\.json/.test(now) && !/membershipPoster|groomingPoster|washPlanPoster/.test(now));
 check('卡面用裁切版、lightbox 用完整版（唔会搞混）', now.includes('src={promo.cardImage ?? promo.image}') && now.includes('setZoomPromo(promo.image)'));
 
+console.log('\n=== 11. 顾客状态链接（§7.1） ===');
+const staffSrc = read(STAFF);
+const statusSrc = read('src/features/status.tsx');
+check('staff.tsx 有「复制状态链接」按钮', staffSrc.includes('复制状态链接'));
+check('staff.tsx 用 window.location.origin 砌状态链接', staffSrc.includes('window.location.origin'));
+check('staff.tsx 冇硬编码 pages.dev 或正式域名', !/https?:\/\/[a-z0-9.-]+\.(pages\.dev|lovable\.app|com|cn)/i.test(staffSrc));
+check('status.tsx 有预计完成时间 + 门店联系方式', statusSrc.includes('estimateRemaining') && statusSrc.includes('STORE_INFO'));
+check('status.tsx 底部已移除无用嘅「复制状态链接」', !statusSrc.includes('复制状态链接'));
+
 done();
