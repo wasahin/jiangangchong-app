@@ -266,4 +266,12 @@ check('staff.tsx 冇硬编码 pages.dev 或正式域名', !/https?:\/\/[a-z0-9.-
 check('status.tsx 有预计完成时间 + 门店联系方式', statusSrc.includes('estimateRemaining') && statusSrc.includes('STORE_INFO'));
 check('status.tsx 底部已移除无用嘅「复制状态链接」', !statusSrc.includes('复制状态链接'));
 
+console.log('\n=== 12. 员工端房态板（§7.3） ===');
+check('staff.tsx 有 StaffRoomBoard 组件', staffSrc.includes('StaffRoomBoard'));
+check('房态板有今日入住／今日退房清单', staffSrc.includes('今日入住') && staffSrc.includes('今日退房'));
+check('房态板用本地日期（唔可以用 UTC toISOString）', staffSrc.includes('getFullYear') && !staffSrc.includes('toISOString().slice(0, 10)'));
+check('房态板拉公开房态 API（唔新增飞书字段）', staffSrc.includes('/api/public/rooms?date='));
+check('房态板 5 间房名册一致', staffSrc.includes("'小房1'") && staffSrc.includes("'大房2'"));
+check('房态板有接受入住／办理退房动作', staffSrc.includes('接受入住') && staffSrc.includes('办理退房'));
+
 done();

@@ -60,7 +60,12 @@ function StaffRoomBoard({
   onPush: (id: string) => void;
   onComplete: (id: string) => void;
 }) {
-  const today = new Date().toISOString().slice(0, 10);
+  // 本地日期（唔可以用 toISOString —— 咁系 UTC 日子，中山早上 8 点前会显示琴日）
+  const today = (() => {
+    const d = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  })();
   const [rooms, setRooms] = useState<RoomInfo[]>([]);
 
   useEffect(() => {

@@ -11,12 +11,16 @@
 >
 > **📌 唔需要微信 API／公众号／AppSecret／备案 —— 详情睇 §7 开头嘅目标厘清。**
 > **📌 小程序：暂不做（店主 2026-11-28 决定）—— 继续做网页版。睇 §7.5，唔好再提议开小程序。**
+>
+> **📌 2026-11-28：部署流水线已经搬咗入呢个 repo（`.github/workflows/sync.yml` +
+> `deploy-v2.yml` + `wrangler.jsonc`）。呢个 repo 而家係唯一嘅代码源头；
+> `wasahin/archive-to-app` 已经冻结，唔好再改佢。**
 
 ---
 
 ## 0. 背景（读之前先看）
 
-你手上呢个 repo 係 `wasahin/archive-to-app`，係用 `/migrate-external-project` 由一个
+你手上呢个 repo 係 `wasahin/project-migration-studio`，係用 `/migrate-external-project` 由一个
 **Next.js 15 静态导出 + Cloudflare Pages Functions** 嘅生产系统搬过来嘅
 TanStack Start + Vite 版本。**功能大部分已经齐**（房态板、5 间房、寄养选房 + 退房日期、
 价格表、单选项目分页、员工登录 + HMAC token、宣传海报 lightbox、员工端房号安排），
@@ -60,15 +64,15 @@ GitHub secret **唔可以跨 repo 抄**，所以：
 
 | repo | 有咩 secret | 角色 |
 |---|---|---|
-| `archive-to-app` | 只有 `SYNC_PAT` | code 源头（Lovable 喺呢度改代码） |
+| `project-migration-studio` | 只有 `SYNC_PAT` | code 源头（Lovable 喺呢度改代码） |
 | `jiangangchong-app` | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`FEISHU_APP_SECRET`、`STAFF_PASSWORD`、`STAFF_TOKEN_SECRET` | **真正执行部署嘅 repo** |
 
-`archive-to-app` 嘅 `sync.yml` 会把 `main` force-push 去 `jiangangchong-app` 嘅
+`project-migration-studio` 嘅 `sync.yml` 会把 `main` force-push 去 `jiangangchong-app` 嘅
 `lovable-sync` 分支 → `deploy-v2.yml` 就会喺 **jiangangchong-app** 触发，
 用嗰边嘅 5 个 secret 真正部署。
 
 `deploy-v2.yml` 嘅 `preflight` job 会先睇下当前 repo 有冇 Cloudflare 凭证：
-冇就**优雅跳过**（唔报红），所以喺 `archive-to-app` push main 唔会出错。
+冇就**优雅跳过**（唔报红），所以喺 `project-migration-studio` push main 唔会出错。
 
 **⚠️ 生产项目 `jiangangchong-app` / `jiangangchong-app.pages.dev` 完全唔会被呢个 workflow 碰。**
 
@@ -207,10 +211,12 @@ npm run contract             # 静态，<5 秒，唔使网络
 
 | 优先 | 功能 | 状态 | 点解 |
 |---|---|---|---|
-| 1 | **顾客状态链接**（§7.1） | 核心回路已通，但**员工端攞唔到链接**、**客人版冇预计时间** | 呢个就係店主真正想要嘅嘢 |
-| 2 | **价目表／版面抛光**（§7.2） | 做咗一半 | 零风险、纯视觉 |
-| 3 | **员工端房态板可视化**（§7.3） | 未做 | 5 间房、每星期 3–5 单 → 唔急 |
+| ✅ | **顾客状态链接**（§7.1） | **已完成并上线**（员工复制按钮 + 客人版预计时间 + 门店卡） | 店主真正想要嘅嘢 |
+| 1 | **价目表／版面抛光**（§7.2） | **仲未做**（价目数据未对原图） | 零风险、纯视觉 |
+| ✅ | **员工端房态板可视化**（§7.3） | **已完成**（今日房态 + 今日入住／退房） | 5 间房、每星期 3–5 单 |
 | — | 企业微信群机器人（§7.4） | **可选** | 店主未要求，唔好优先做 |
+
+> **所以而家唯一未做嘅係 §7.2 抛光**（对原图核价目表 + 版面）。
 
 ### 7.1 顾客状态链接（第一优先）
 
@@ -258,20 +264,28 @@ npm run contract             # 静态，<5 秒，唔使网络
 - 寄养／医疗问诊／其他服务 → `GROOMING_STAGES` 冇对应步骤 → 进度永远 **0%**、步骤「等待开始」。
   → 客人页改为：先用 `booking.progress`，冇先退回 step index 计算。
 
-### 7.2 抛光（第二）
+### 7.2 抛光（第二）—— ⚠️ **其实仲未做**
 
 - 价目表逐格对用户上载嘅原图（`05/06/07/08/09.png`）；美容造型最顶档 = **10 KG以上 ¥240/¥300**。
 - 预约日期 input 喺 390px 只有 131px 阔、Chrome 日历图标盖住最后一个字 ——
-  **Lovable 已经喺 `d936ded5` 修咗**，验一下就够，唔好重做。
+  **Lovable 已经喺 `d936ded5` 修咗**（线上实测 276px、无溢出），唔好重做。
 - 唔好重画 logo（用 `public/logo-jingangchong*.png`）。
 - 视觉改动 = **Tier 0 验证**（build + typecheck + 390px 截图 + 2–3 条 smoke 断言），
   唔好跑全套 253 条。
 
-### 7.3 员工端房态板（第三，唔急）
+**实况（2026-11-28 核对）**：
+- `src/lib/constants.ts`（价目数据）同之前**逐字一样** → 价目表**未对过原图**。
+- `home.tsx` 只改了 3 行 null-safety（`WEIGHT_RANGES[0]?.label` 之类），**冇版面改动**。
+- `public/advert-1.jpg` + `public/advert-2.jpg`（约 1.1MB）**全 repo 冇引用** → 要么接上，
+  要么删掉，唔好留喺度。
 
-- 5 间房、每星期 3–5 单 → 唔需要复杂 kanban。
-- 做「今日入住／今日退房」清单 + 一键改状态（复用现有 PUT）就够。
-- 唔好新增飞书字段。
+### 7.3 员工端房态板 —— ✅ **已做**（2026-11-28）
+
+- `StaffRoomBoard`（`src/features/staff.tsx`）：5 间房绿灯/红灯（复用 `/api/public/rooms?date=`）、
+  今日入住清单、今日退房清单、每行一键「接受入住／开始寄养／办理退房」。**冇新增飞书字段** ✅
+- ⚠️ **日期要用本地日期**：`new Date().toISOString()` 係 UTC，中山早上 8 点前会显示琴日。
+  已改成 `getFullYear/getMonth/getDate`；`verify/contract-check.js` 有断言守住。
+- 契约断言已加（§12 房态板，6 条）。
 
 ### 7.4 企业微信群机器人（**可选**）
 
