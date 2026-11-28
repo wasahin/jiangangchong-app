@@ -406,8 +406,8 @@ html.dark .corner-frame::after { border-color: var(--brand-gold); }
 .price-room-row { padding-block: 20px; }
 .price-room-row small { display: block; font-size: 12px; font-weight: 400; color: var(--brand-text-muted); margin-top: 4px; }
 .price-extras-columns, .price-boarding-layout { display: grid; gap: 16px; align-items: start; }
-.price-extras-photo { width: 260px; max-width: 100%; aspect-ratio: 312 / 133; object-fit: cover; border: 2px solid var(--brand-navy); border-radius: 8px; margin: 20px auto 0; }
-.price-boarding-photo { width: 100%; max-width: 300px; aspect-ratio: 324 / 262; object-fit: cover; border: 2px solid var(--brand-navy); border-radius: 8px; margin: auto; }
+.price-extras-photo { width: 260px; max-width: 100%; aspect-ratio: 312 / 133; object-fit: contain; margin: 20px auto 0; }
+.price-boarding-photo { width: 100%; max-width: 300px; aspect-ratio: 324 / 262; object-fit: contain; margin: auto; }
 html.dark .price-sheet { background: var(--brand-navy); border-color: var(--brand-gold); }
 html.dark .price-title h3, html.dark .price-service-heading p { color: var(--brand-cream); }
 html.dark .price-scope, html.dark .price-subtitle { color: var(--brand-gold); }
