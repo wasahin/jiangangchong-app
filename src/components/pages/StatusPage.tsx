@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { Navigation } from '@/components/Navigation';
 import { BrandPaw } from '@/components/BookingUI';
 import { BookingStatus, ServiceType } from '@/types/booking';
-import { GROOMING_STAGES, WEIGHT_RANGES } from '@/lib/constants';
+import { GROOMING_STAGES, STORE_INFO } from '@/lib/constants';
 
 function parseText(value: any): string {
   if (!value) return '';
@@ -19,13 +19,49 @@ function parseText(value: any): string {
 
 function calculateProgress(booking: any): number {
   if (!booking) return 0;
+  if (booking.status === BookingStatus.COMPLETED) return 100;
+  if (typeof booking.progress === 'number' && Number.isFinite(booking.progress)) {
+    return Math.max(0, Math.min(100, Math.round(booking.progress)));
+  }
   const serviceType = parseText(booking.serviceType) || 'standard';
   const steps = GROOMING_STAGES[serviceType as ServiceType];
   if (!steps || booking.currentStep === 0) return 0;
-  if (booking.status === BookingStatus.COMPLETED) return 100;
   const currentIndex = booking.currentStep - 1;
   if (currentIndex < 0 || currentIndex >= steps.length) return 0;
   return Math.round((currentIndex / steps.length) * 100);
+}
+
+function estimateCompletion(booking: any, progress: number): { remainingMinutes: number | null; finishTimeText: string | null; label: string } {
+  if (!booking) return { remainingMinutes: null, finishTimeText: null, label: '等待确认' };
+  const serviceType = parseText(booking.serviceType) as ServiceType;
+  if (serviceType === ServiceType.BOARDING) {
+    return { remainingMinutes: null, finishTimeText: null, label: '寄养中 · 按门店安排' };
+  }
+  if (booking.status === BookingStatus.COMPLETED) {
+    return { remainingMinutes: 0, finishTimeText: null, label: '已完成，可以来接毛孩子啦' };
+  }
+  const steps = GROOMING_STAGES[serviceType] || GROOMING_STAGES[ServiceType.STANDARD_WASH];
+  const totalMinutes = steps.reduce((sum, s) => sum + s.durationMinutes, 0);
+  if (booking.status === BookingStatus.PENDING || booking.status === BookingStatus.ACCEPTED) {
+    return { remainingMinutes: totalMinutes, finishTimeText: null, label: `等待开始 · 预计全程约 ${totalMinutes} 分钟` };
+  }
+
+  let remainingMinutes: number;
+  if (typeof booking.progress === 'number' && Number.isFinite(booking.progress)) {
+    remainingMinutes = Math.max(1, Math.round(totalMinutes * (1 - Math.min(100, Math.max(0, progress)) / 100)));
+  } else {
+    const currentIndex = Math.max(0, (Number(booking.currentStep) || 1) - 1);
+    remainingMinutes = steps.slice(currentIndex).reduce((sum, s) => sum + s.durationMinutes, 0);
+  }
+
+  const finishDate = new Date(Date.now() + remainingMinutes * 60 * 1000);
+  const hh = String(finishDate.getHours()).padStart(2, '0');
+  const mm = String(finishDate.getMinutes()).padStart(2, '0');
+  return {
+    remainingMinutes,
+    finishTimeText: `${hh}:${mm}`,
+    label: `仲有约 ${remainingMinutes} 分钟搞掂`,
+  };
 }
 
 function getCurrentStepName(booking: any): string {
@@ -54,7 +90,6 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
   const [booking, setBooking] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!bookingId) {
@@ -85,14 +120,6 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
     const interval = setInterval(fetchData, 15000);
     return () => clearInterval(interval);
   }, [bookingId]);
-
-  const handleCopyLink = () => {
-    if (bookingId) {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   if (loading) {
     return (
@@ -142,6 +169,7 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
 
   const progress = calculateProgress(booking);
   const currentStepName = getCurrentStepName(booking);
+  const eta = estimateCompletion(booking, progress);
 
   return (
     <div className="min-h-screen bg-brand-v3-cream p-4 pb-24">
@@ -164,6 +192,19 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
           <div className="text-center mb-6">
             <h2 className="text-3xl font-bold text-gray-900">{parseText(booking.petName)}</h2>
             <p className="text-sm text-gray-500 mt-1">{parseText(booking.serviceType)}</p>
+          </div>
+
+          <div className="mb-4 rounded-xl bg-brand-v3-surface/80 border border-brand-v3-gold/30 px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs text-gray-500">预计完成 / 仲有几耐搞掂</p>
+              <p className="text-sm font-semibold text-brand-v3-navy mt-0.5">{eta.label}</p>
+            </div>
+            {eta.finishTimeText && (
+              <div className="text-right shrink-0">
+                <p className="text-[11px] text-gray-400">预计完成时间</p>
+                <p className="text-lg font-bold font-mono text-brand-v3-terracotta">{eta.finishTimeText}</p>
+              </div>
+            )}
           </div>
 
           <div className="mb-4">
@@ -257,16 +298,25 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
           </div>
         </NeumorphicCard>
 
-        <button
-          onClick={handleCopyLink}
-          className="w-full py-3 px-4 rounded-xl bg-brand-v3-gold text-white font-medium shadow-lg hover:shadow-xl transition-all active:scale-[0.98]"
-        >
-          {copied ? '✓ 链接已复制' : '复制状态链接'}
-        </button>
-
-        <p className="text-xs text-gray-400 text-center px-4">
-          此链接在您整个服务周期内固定不变，可随时打开查看最新状态
-        </p>
+        <NeumorphicCard>
+          <h3 className="text-sm font-semibold text-gray-900 mb-3">门店联系信息</h3>
+          <div className="space-y-2.5 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <span className="text-xs text-gray-400 shrink-0">门店地址</span>
+              <span className="text-right text-gray-800 font-medium">{STORE_INFO.address}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-gray-400 shrink-0">联系电话</span>
+              <a href={`tel:${STORE_INFO.phone}`} className="text-brand-v3-info font-medium">
+                {STORE_INFO.phone}
+              </a>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs text-gray-400 shrink-0">门店微信</span>
+              <span className="text-gray-800 font-mono">{STORE_INFO.wechat}</span>
+            </div>
+          </div>
+        </NeumorphicCard>
       </div>
       
       <Navigation currentPage="home" />

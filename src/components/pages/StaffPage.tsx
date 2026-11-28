@@ -117,6 +117,26 @@ export default function StaffPage() {
     reloadFromServer,
   } = useBookings(staffToken);
 
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopyStatusLink = async (bookingId: string, petName: string) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const link = `${origin}/status?booking=${encodeURIComponent(bookingId)}`;
+    const text = `${petName}嘅洗护进度：${link}`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopiedId(bookingId);
+    setTimeout(() => setCopiedId((prev) => (prev === bookingId ? null : prev)), 2000);
+  };
+
   const handleLogout = () => {
     sessionStorage.removeItem(STAFF_SESSION_KEY);
     setStaffToken(null);
@@ -259,6 +279,14 @@ export default function StaffPage() {
                         >
                           接受预约
                         </Button>
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          className="flex-1"
+                          onClick={() => handleCopyStatusLink(booking.id, booking.petName)}
+                        >
+                          {copiedId === booking.id ? '✓ 已复制' : '复制状态链接'}
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -298,6 +326,14 @@ export default function StaffPage() {
                           onClick={() => pushToServiceBoard(booking.id)}
                         >
                           推送到服务看板
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          className="flex-1"
+                          onClick={() => handleCopyStatusLink(booking.id, booking.petName)}
+                        >
+                          {copiedId === booking.id ? '✓ 已复制' : '复制状态链接'}
                         </Button>
                       </div>
                     </div>
@@ -447,9 +483,9 @@ export default function StaffPage() {
                             variant="secondary" 
                             size="small"
                             className="w-full"
-                            onClick={() => sendOwnerLink(booking.id)}
+                            onClick={() => handleCopyStatusLink(booking.id, booking.petName)}
                           >
-                            发送状态链接给主人
+                            {copiedId === booking.id ? '✓ 已复制状态链接' : '复制状态链接'}
                           </Button>
                         </div>
                       </div>

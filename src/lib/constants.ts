@@ -59,3 +59,10 @@ export const PHASES = [
   { id: 3, name: '服务进行中' },
   { id: 4, name: '服务完成' }
 ];
+
+export const STORE_INFO = {
+  name: '金刚宠宠物美容',
+  address: '广东省中山市东区（待补充详细门牌）',
+  phone: '138-0000-0000',
+  wechat: 'jingangchong_pet',
+};
