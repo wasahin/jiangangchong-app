@@ -3,16 +3,16 @@ name: Deploy v2 to Cloudflare Pages
 # ─────────────────────────────────────────────────────────────────────────────
 # 呢个 workflow 喺**两个 repo** 都存在，因为佢要喺「有 Cloudflare 凭证嘅 repo」度跑：
 #
-#   project-migration-studio     ← code 嘅源头（Lovable 喺呢度改代码）。但**冇** Cloudflare /
+#   jiangangchong-app-lovable-version     ← code 嘅源头（Lovable 喺呢度改代码）。但**冇** Cloudflare /
 #                        飞书 / 员工密码嘅 secret（GitHub secret 唔可以跨 repo 抄）。
 #   jiangangchong-app  ← 生产 repo，**有**全部 5 个 secret：
 #                        CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID /
 #                        FEISHU_APP_SECRET / STAFF_PASSWORD / STAFF_TOKEN_SECRET
-#                        其嘅 `lovable-sync` 分支由 project-migration-studio 嘅 sync.yml
+#                        其嘅 `lovable-sync` 分支由 jiangangchong-app-lovable-version 嘅 sync.yml
 #                        force-push 过来，所以呢个 workflow file 会自动出现在嗰度。
 #
 # 因此：
-#   - push 去 project-migration-studio/main   → preflight 会发现冇 Cloudflare 凭证 → 优雅跳过
+#   - push 去 jiangangchong-app-lovable-version/main   → preflight 会发现冇 Cloudflare 凭证 → 优雅跳过
 #   - sync 推去 jiangangchong-app/lovable-sync → 有凭证 → 真正部署
 #
 # ⚠️ 生产项目 jiangangchong-app（域名 jiangangchong-app.pages.dev）**完全唔会**被呢个

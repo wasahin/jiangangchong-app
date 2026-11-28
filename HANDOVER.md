@@ -20,7 +20,7 @@
 
 ## 0. 背景（读之前先看）
 
-你手上呢个 repo 係 `wasahin/project-migration-studio`，係用 `/migrate-external-project` 由一个
+你手上呢个 repo 係 `wasahin/jiangangchong-app-lovable-version`，係用 `/migrate-external-project` 由一个
 **Next.js 15 静态导出 + Cloudflare Pages Functions** 嘅生产系统搬过来嘅
 TanStack Start + Vite 版本。**功能大部分已经齐**（房态板、5 间房、寄养选房 + 退房日期、
 价格表、单选项目分页、员工登录 + HMAC token、宣传海报 lightbox、员工端房号安排），
@@ -64,15 +64,15 @@ GitHub secret **唔可以跨 repo 抄**，所以：
 
 | repo | 有咩 secret | 角色 |
 |---|---|---|
-| `project-migration-studio` | 只有 `SYNC_PAT` | code 源头（Lovable 喺呢度改代码） |
+| `jiangangchong-app-lovable-version` | 只有 `SYNC_PAT` | code 源头（Lovable 喺呢度改代码） |
 | `jiangangchong-app` | `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`FEISHU_APP_SECRET`、`STAFF_PASSWORD`、`STAFF_TOKEN_SECRET` | **真正执行部署嘅 repo** |
 
-`project-migration-studio` 嘅 `sync.yml` 会把 `main` force-push 去 `jiangangchong-app` 嘅
+`jiangangchong-app-lovable-version` 嘅 `sync.yml` 会把 `main` force-push 去 `jiangangchong-app` 嘅
 `lovable-sync` 分支 → `deploy-v2.yml` 就会喺 **jiangangchong-app** 触发，
 用嗰边嘅 5 个 secret 真正部署。
 
 `deploy-v2.yml` 嘅 `preflight` job 会先睇下当前 repo 有冇 Cloudflare 凭证：
-冇就**优雅跳过**（唔报红），所以喺 `project-migration-studio` push main 唔会出错。
+冇就**优雅跳过**（唔报红），所以喺 `jiangangchong-app-lovable-version` push main 唔会出错。
 
 **⚠️ 生产项目 `jiangangchong-app` / `jiangangchong-app.pages.dev` 完全唔会被呢个 workflow 碰。**
 
