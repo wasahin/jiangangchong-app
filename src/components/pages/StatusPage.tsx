@@ -307,7 +307,7 @@ function StatusPageContent({ bookingId: initialBookingId }: { bookingId?: string
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs text-gray-400 shrink-0">联系电话</span>
-              <a href={`tel:${STORE_INFO.phone}`} className="text-brand-v3-info font-medium">
+              <a href={`tel:${STORE_INFO.phone.replace(/\s/g, '')}`} className="text-brand-v3-info font-medium">
                 {STORE_INFO.phone}
               </a>
             </div>

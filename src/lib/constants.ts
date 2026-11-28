@@ -62,7 +62,7 @@ export const PHASES = [
 
 export const STORE_INFO = {
   name: '金刚宠宠物美容',
-  address: '广东省中山市东区（待补充详细门牌）',
-  phone: '138-0000-0000',
-  wechat: 'jingangchong_pet',
+  address: '中山市西区街道蓝波路9号 ART印象岐江2号楼8-9卡',
+  phone: '189 3874 0443',
+  wechat: '金刚宠',
 };
