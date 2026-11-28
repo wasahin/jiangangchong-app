@@ -394,7 +394,7 @@ html.dark .corner-frame::after { border-color: var(--brand-gold); }
 .price-service-headings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
 .price-service-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .price-service-heading p { font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 20px; color: var(--brand-navy); border-bottom: 2px solid var(--brand-gold); white-space: nowrap; }
-.price-portrait { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 2px solid var(--brand-navy); }
+.price-portrait { width: 64px; height: 64px; flex-shrink: 0; object-fit: contain; }
 .price-recommendation { display: inline-block; background: var(--brand-terracotta); color: var(--brand-surface); font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 8px; margin-top: 4px; }
 .price-table-heading, .price-table-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: 12px; padding: 11px 12px; }
 .price-table-heading { background: var(--brand-navy); color: var(--brand-gold); font-size: 13px; font-weight: 600; }
