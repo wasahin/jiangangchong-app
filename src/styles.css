@@ -375,6 +375,49 @@ html.dark .corner-frame::after { border-color: var(--brand-gold); }
 
 /* Shared price tracks keep headings, amounts and surcharges aligned. */
 .price-table {
+  display: grid;
   column-gap: 0.75rem;
   letter-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--brand-navy);
+  border-radius: 8px;
+  background: var(--brand-surface);
+  color: var(--brand-navy);
+}
+.price-sheet { padding: 24px 20px; border-top: 4px solid var(--brand-navy); background: var(--brand-cream); }
+.price-title { text-align: center; margin-bottom: 20px; }
+.price-title h3 { font-family: 'Noto Serif SC', serif; font-size: 30px; font-weight: 700; line-height: 1.35; letter-spacing: 0; color: var(--brand-navy); }
+.price-scope { font-size: 13px; margin-top: 4px; color: var(--brand-text-muted); }
+.price-subtitle { font-size: 11px; color: var(--brand-text-muted); margin-top: 6px; }
+.price-title-rule { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 0; max-width: 360px; }
+.price-title-rule span { height: 1px; background: var(--brand-navy); flex: 1; }
+.price-service-headings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
+.price-service-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.price-service-heading p { font-family: 'Noto Serif SC', serif; font-weight: 700; font-size: 20px; color: var(--brand-navy); border-bottom: 2px solid var(--brand-gold); white-space: nowrap; }
+.price-portrait { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; object-fit: cover; border: 2px solid var(--brand-navy); }
+.price-recommendation { display: inline-block; background: var(--brand-terracotta); color: var(--brand-surface); font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 8px; margin-top: 4px; }
+.price-table-heading, .price-table-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; gap: 12px; padding: 11px 12px; }
+.price-table-heading { background: var(--brand-navy); color: var(--brand-gold); font-size: 13px; font-weight: 600; }
+.price-table-row { font-size: 15px; line-height: 1.5; border-bottom: 1px solid var(--brand-border); }
+.price-table-row:has(.price-surcharge) { font-size: 13px; }
+.price-table-row:last-child { border-bottom: 0; }
+.price-amount { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price-surcharge { color: var(--brand-terracotta); }
+.price-room-row { padding-block: 20px; }
+.price-room-row small { display: block; font-size: 12px; font-weight: 400; color: var(--brand-text-muted); margin-top: 4px; }
+.price-extras-columns, .price-boarding-layout { display: grid; gap: 16px; align-items: start; }
+.price-extras-photo { width: 260px; max-width: 100%; aspect-ratio: 312 / 133; object-fit: cover; border: 2px solid var(--brand-navy); border-radius: 8px; margin: 20px auto 0; }
+.price-boarding-photo { width: 100%; max-width: 300px; aspect-ratio: 324 / 262; object-fit: cover; border: 2px solid var(--brand-navy); border-radius: 8px; margin: auto; }
+html.dark .price-sheet { background: var(--brand-navy); border-color: var(--brand-gold); }
+html.dark .price-title h3, html.dark .price-service-heading p { color: var(--brand-cream); }
+html.dark .price-scope, html.dark .price-subtitle { color: var(--brand-gold); }
+html.dark .price-title-rule span { background: var(--brand-gold); }
+@media (min-width: 640px) {
+  .price-sheet { padding: 28px 28px; }
+  .price-portrait { width: 88px; height: 88px; }
+  .price-service-heading { justify-content: center; }
+  .price-service-heading p { font-size: 26px; }
+  .price-table-row { font-size: 17px; }
+  .price-extras-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .price-boarding-layout { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
 }

@@ -42,3 +42,4 @@ use the editor.
   13 live). Run `cd verify && npm install && npm run contract` after every change; it
   takes seconds and needs no network.
 - Price tables share parent grid tracks through subgrid so all row amounts and headers stay aligned, including surcharge rows.
+- Keep price-sheet presentation in PriceMenu and menu content in the home menu array; source-photo crops use asset pointers so price edits do not require layout edits.

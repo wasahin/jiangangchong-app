@@ -11,24 +11,7 @@ import { MagazineNav } from '@/components/MagazineNav';
 import { useBookings } from '@/hooks/useBookings';
 import { ServiceType, BookingStatus } from '@/types/booking';
 import { WEIGHT_RANGES } from '@/lib/constants';
-
-type PriceRow = {
-  label: string;
-  sub?: string;
-  values: string[];
-  accent?: boolean;
-};
-
-type ServiceMenu = {
-  id: string;
-  title: string;
-  subtitle: string;
-  labelHeader: string;
-  columns: string[];
-  rows: PriceRow[];
-  notes: string[];
-  action: 'book' | 'consult';
-};
+import { PriceMenu, type ServiceMenu } from '@/components/PriceMenu';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -266,7 +249,7 @@ const SERVICE_MENUS: ServiceMenu[] = [
     // 2026-11-27 用户决定：单选项目唔再分去洗护／造型分页，独立一个分页（放喺最后）
     id: 'extras',
     title: '单选项目',
-    subtitle: 'ADD-ONS',
+    subtitle: 'À LA CARTE SERVICES',
     labelHeader: '项目 / 价格',
     columns: ['价格'],
     rows: [
@@ -281,7 +264,7 @@ const SERVICE_MENUS: ServiceMenu[] = [
       { label: '开结', values: ['¥100/小时'] },
       { label: '深层去毛', values: ['¥20–100'] },
     ],
-    notes: ['单选项目系加项，要配合洗护或者造型一齐做'],
+    notes: [],
     action: 'consult',
   },
 ];
@@ -360,6 +343,16 @@ export default function CustomerPage() {
   const [lastBookingId, setLastBookingId] = useState<string>('');
   const lastBooking = activeBookings.find(b => b.id === lastBookingId);
   const [activeSection, setActiveSection] = useState<string>('section-status');
+  const [liveClock, setLiveClock] = useState('');
+  useEffect(() => {
+    const updateClock = () => {
+      const d = new Date();
+      setLiveClock(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} — now`);
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Track which section is in view; updates MagazineNav active state
   useEffect(() => {
@@ -919,50 +912,8 @@ export default function CustomerPage() {
           ))}
         </div>
 
-        <NeumorphicCard className="mt-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display-italic text-[28px] sm:text-3xl leading-tight text-brand-v3-ink">{current.title}</h3>
-            <span className="font-mono text-[10px] tracking-widest text-brand-v3-terracotta">{current.subtitle}</span>
-          </div>
-
-          {/* 用 grid 唔用 table：手機上面欄位唔會俾價錢欄壓到逐隻字斷行 */}
-          <div
-            className="price-table mt-4 grid"
-            style={{ gridTemplateColumns: `minmax(0,1fr) repeat(${current.columns.length}, max-content)` }}
-          >
-            <div
-              className="col-span-full grid grid-cols-subgrid gap-x-3 pb-2 border-b border-brand-v3-gold/30 items-baseline"
-            >
-              <span className="text-[13px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">{current.labelHeader}</span>
-              {current.columns.map((col) => (
-                <span key={col} className="text-[13px] sm:text-xs font-semibold text-gray-500 text-right whitespace-nowrap">
-                  {col}
-                </span>
-              ))}
-            </div>
-
-            {current.rows.map((row) => (
-              <div
-                key={row.label}
-                className="col-span-full grid grid-cols-subgrid gap-x-3 py-2.5 border-b border-brand-v3-gold/15 items-baseline"
-              >
-                <span className="text-[16px] sm:text-[17px] leading-snug text-brand-v3-ink">
-                  {row.label}
-                  {row.sub && <span className="block text-[13px] text-gray-500">{row.sub}</span>}
-                </span>
-                {row.values.map((value, i) => (
-                  <span
-                    key={i}
-                    className={`text-[16px] sm:text-[17px] font-semibold tabular-nums text-right whitespace-nowrap ${
-                      row.accent ? 'text-brand-v3-terracotta' : 'text-brand-v3-navy'
-                    }`}
-                  >
-                    {value}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
+        <div className="price-sheet mt-3">
+          <PriceMenu menu={current} />
 
           {current.id === 'boarding' && (
             <RoomBoard
@@ -998,10 +949,10 @@ export default function CustomerPage() {
               )
             )}
             {current.id === 'extras' && (
-              <Button onClick={() => goToAvailableSlots(null, '')}>去预约洗护 / 造型</Button>
+              <Button onClick={() => goToAvailableSlots(null, '')}>查看可约档期</Button>
             )}
           </div>
-        </NeumorphicCard>
+        </div>
       </section>
 
       {/* Public Status Dashboard - Current Services */}
@@ -1050,12 +1001,7 @@ export default function CustomerPage() {
               Live
             </h1>
             <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-white/80 pb-1 text-right">
-              {(() => {
-                const d = new Date();
-                const hh = d.getHours().toString().padStart(2, '0');
-                const mm = d.getMinutes().toString().padStart(2, '0');
-                return `${hh}:${mm} — now`;
-              })()}
+              {liveClock}
             </p>
           </div>
         </div>
