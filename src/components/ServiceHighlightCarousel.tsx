@@ -63,9 +63,12 @@ export function ServiceHighlightCarousel() {
       }}
     >
       <div className="service-highlight-header">
-        <div>
+        <div className="service-highlight-title-group">
+          <span className="brand-paw-tag">
+            <span className="brand-paw-tag-icon" aria-hidden="true" />
+            精洗推介
+          </span>
           <p className="service-highlight-kicker">CARE SELECTION</p>
-          <h2>精洗推介</h2>
         </div>
         <div className="service-highlight-arrows">
           <button

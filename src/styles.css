@@ -490,30 +490,44 @@ html.dark .booking-date-option[aria-pressed="true"] { color: var(--brand-navy); 
 
 /* Official 2D mascots add warmth without changing the original shop logo. */
 .brand-welcome { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; overflow: hidden; border: 1px solid var(--brand-border); border-radius: 18px; background: var(--brand-surface); }
+.brand-welcome-corner { position: absolute; width: 14px; height: 14px; border-color: color-mix(in oklab, var(--brand-navy) 32%, transparent); pointer-events: none; }
+.brand-welcome-corner-tl { left: 7px; top: 7px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 5px; }
+.brand-welcome-corner-br { right: 7px; bottom: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; border-bottom-right-radius: 5px; }
 .brand-welcome-paw { position: absolute; right: 88px; bottom: 10px; width: 20px; height: 16px; border-radius: 50% 50% 45% 45%; background: var(--brand-gold); opacity: 0.1; transform: rotate(-15deg); pointer-events: none; }
 .brand-welcome-paw::before { content: ''; position: absolute; left: -2px; top: -11px; width: 7px; height: 9px; border-radius: 50%; background: var(--brand-gold); box-shadow: 8px -4px 0 var(--brand-gold), 16px -1px 0 var(--brand-gold), 22px 6px 0 var(--brand-gold); }
+.brand-welcome-paw-sm { right: auto; left: 16px; bottom: auto; top: 14px; width: 10px; height: 8px; opacity: 0.22; transform: rotate(15deg); }
+.brand-welcome-paw-sm::before { left: -1px; top: -6px; width: 3.5px; height: 4.5px; box-shadow: 4px -2px 0 var(--brand-gold), 8px -0.5px 0 var(--brand-gold), 11px 3px 0 var(--brand-gold); }
 .brand-welcome-bubble { position: relative; width: fit-content; margin-top: 7px; padding: 5px 10px; border-radius: 10px 10px 10px 2px; background: var(--brand-cream); color: var(--brand-text-muted); font-size: 12px; line-height: 1.45; }
-.brand-welcome-mascot { width: 68px; height: 84px; flex-shrink: 0; object-fit: contain; border-radius: 16px; }
+.brand-welcome-mascot { width: 78px; height: 86px; flex-shrink: 0; object-fit: contain; border-radius: 14px; }
 .booking-review-note { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 10px 12px; border-radius: 14px; background: color-mix(in oklab, var(--brand-warning) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-warning) 12%, transparent); }
 .booking-review-mascot { width: 48px; height: 62px; flex-shrink: 0; object-fit: contain; border-radius: 12px; }
 
+/* VI auxiliary divider and paw pill tag. */
+.brand-paw-divider { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 420px; margin: 2px auto; }
+.brand-paw-divider-line { flex: 1; height: 1px; background: color-mix(in oklab, var(--brand-navy) 18%, transparent); }
+.brand-paw-dot { position: relative; display: inline-block; width: 9px; height: 7px; margin-top: 4px; border-radius: 50% 50% 45% 45%; background: var(--brand-gold); }
+.brand-paw-dot::before { content: ''; position: absolute; left: -1px; top: -5px; width: 3px; height: 4px; border-radius: 50%; background: var(--brand-gold); box-shadow: 3.5px -2px 0 var(--brand-gold), 7px -0.5px 0 var(--brand-gold), 10px 2.5px 0 var(--brand-gold); }
+.brand-paw-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--brand-navy); color: var(--brand-cream); font-family: 'Noto Serif SC', serif; font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; }
+.brand-paw-tag-icon { position: relative; display: inline-block; width: 7px; height: 5.5px; margin-top: 3px; border-radius: 50% 50% 45% 45%; background: var(--brand-gold); }
+.brand-paw-tag-icon::before { content: ''; position: absolute; left: -1px; top: -4px; width: 2.5px; height: 3px; border-radius: 50%; background: var(--brand-gold); box-shadow: 2.8px -1.5px 0 var(--brand-gold), 5.6px -0.4px 0 var(--brand-gold), 8px 2px 0 var(--brand-gold); }
+
 /* Compact reusable campaign carousel below 热门服务. */
-.service-highlights { width: 100%; max-width: 640px; margin-inline: auto; padding: 12px; border: 1px solid var(--brand-border); border-radius: 18px; background: var(--brand-surface); box-shadow: 4px 4px 12px color-mix(in oklab, var(--brand-navy) 8%, transparent); }
-.service-highlight-header, .service-highlight-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.service-highlight-header { margin-bottom: 10px; }
-.service-highlight-kicker { color: var(--brand-terracotta); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.18em; }
-.service-highlight-header h2 { margin-top: 2px; color: var(--brand-navy); font-family: 'Noto Serif SC', serif; font-size: 18px; }
-.service-highlight-arrows { display: flex; gap: 6px; }
-.service-highlight-arrows button { width: 32px; height: 32px; border: 1px solid var(--brand-border); border-radius: 999px; background: var(--brand-cream); color: var(--brand-navy); font-size: 15px; }
+.service-highlights { width: 100%; max-width: 420px; margin-inline: auto; padding: 10px 12px; border: 1px solid var(--brand-border); border-radius: 16px; background: var(--brand-surface); box-shadow: 4px 4px 12px color-mix(in oklab, var(--brand-navy) 8%, transparent); }
+.service-highlight-header, .service-highlight-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.service-highlight-header { margin-bottom: 8px; }
+.service-highlight-title-group { display: flex; align-items: center; gap: 8px; }
+.service-highlight-kicker { color: var(--brand-terracotta); font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: 0.16em; }
+.service-highlight-arrows { display: flex; gap: 5px; }
+.service-highlight-arrows button { width: 26px; height: 26px; border: 1px solid var(--brand-border); border-radius: 999px; background: var(--brand-cream); color: var(--brand-navy); font-size: 13px; }
 .service-highlight-arrows button:hover { background: var(--brand-gold); color: var(--brand-ink); }
-.service-highlight-frame { position: relative; display: block; width: 100%; height: clamp(150px, 48vw, 220px); overflow: hidden; border-radius: 14px; background: var(--brand-navy); }
+.service-highlight-frame { position: relative; display: block; width: 100%; height: clamp(104px, 32vw, 148px); overflow: hidden; border-radius: 12px; background: var(--brand-navy); }
 .service-highlight-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 350ms ease; }
 .service-highlight-image.is-active { opacity: 1; }
-.service-highlight-zoom { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: color-mix(in oklab, var(--brand-navy) 82%, transparent); color: var(--brand-cream); font-size: 15px; }
-.service-highlight-footer { min-height: 32px; padding-top: 6px; }
-.service-highlight-footer p { color: var(--brand-text-muted); font-size: 12px; }
+.service-highlight-zoom { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: color-mix(in oklab, var(--brand-navy) 82%, transparent); color: var(--brand-cream); font-size: 13px; }
+.service-highlight-footer { min-height: 26px; padding-top: 5px; }
+.service-highlight-footer p { color: var(--brand-text-muted); font-size: 11.5px; }
 .service-highlight-dots { display: flex; align-items: center; }
-.service-highlight-dots button { display: grid; place-items: center; width: 32px; height: 32px; }
+.service-highlight-dots button { display: grid; place-items: center; width: 26px; height: 26px; }
 .service-highlight-dots span { display: block; width: 6px; height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--brand-navy) 25%, transparent); transition: width 200ms ease, background 200ms ease; }
 .service-highlight-dots button[aria-current="true"] span { width: 22px; background: var(--brand-terracotta); }
 .service-highlight-lightbox { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in oklab, var(--brand-ink) 88%, transparent); }

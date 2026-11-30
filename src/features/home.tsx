@@ -17,7 +17,7 @@ import { BookingDateOnlyPicker } from '@/components/BookingDateOnlyPicker';
 import { bookedTimeSlots } from '@/lib/booking-slots';
 import { ServiceHighlightCarousel } from '@/components/ServiceHighlightCarousel';
 import groomingMascot from '@/assets/grooming-mascot.webp.asset.json';
-import boardingMascot from '@/assets/boarding-mascot.png.asset.json';
+import welcomeMascotSitting from '@/assets/welcome-mascot-sitting.webp.asset.json';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -830,7 +830,10 @@ export default function CustomerPage({
             </div>
           </div>
           <div className="brand-welcome">
+            <span className="brand-welcome-corner brand-welcome-corner-tl" aria-hidden="true" />
+            <span className="brand-welcome-corner brand-welcome-corner-br" aria-hidden="true" />
             <span className="brand-welcome-paw" aria-hidden="true" />
+            <span className="brand-welcome-paw brand-welcome-paw-sm" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="font-display-italic text-[18px] sm:text-xl leading-snug text-brand-v3-terracotta">
                 <span className="block sm:inline">人和毛孩子，</span><span className="block sm:inline">都在这儿松口气</span>
@@ -838,7 +841,7 @@ export default function CustomerPage({
               <p className="brand-welcome-bubble">欢迎来到，今天也要舒服自在。</p>
             </div>
             <img
-              src={boardingMascot.url}
+              src={welcomeMascotSitting.url}
               alt="金刚宠蓝衬衫吉祥物欢迎顾客"
               className="brand-welcome-mascot"
               draggable={false}
@@ -1044,6 +1047,12 @@ export default function CustomerPage({
           />
         )}
       </section>
+
+      <div className="brand-paw-divider" aria-hidden="true">
+        <span className="brand-paw-divider-line" />
+        <span className="brand-paw-dot" />
+        <span className="brand-paw-divider-line" />
+      </div>
 
       <ServiceHighlightCarousel />
 
