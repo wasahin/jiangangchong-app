@@ -408,13 +408,45 @@ html.dark .corner-frame::after { border-color: var(--brand-gold); }
 .price-extras-columns, .price-boarding-layout { display: grid; gap: 16px; align-items: start; }
 .price-extras-photo { width: 260px; max-width: 100%; aspect-ratio: 312 / 133; object-fit: contain; margin: 20px auto 0; }
 .price-boarding-photo { width: 100%; max-width: 300px; aspect-ratio: 324 / 262; object-fit: contain; margin: auto; }
+.price-featured { background: var(--brand-surface); border-radius: 18px; padding: 14px; border: 1px solid var(--brand-border); box-shadow: 4px 4px 12px color-mix(in oklab, var(--brand-navy) 8%, transparent); }
+.price-featured-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.price-featured-heading { font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 700; color: var(--brand-navy); }
+.price-featured-more { font-size: 13px; font-weight: 600; color: var(--brand-text-muted); padding: 6px 8px; border-radius: 999px; transition: color 150ms ease; }
+.price-featured-more:hover { color: var(--brand-terracotta); }
+.price-featured-list { display: grid; gap: 12px; }
+.price-featured-card { display: flex; gap: 12px; align-items: stretch; padding: 10px 0; border-top: 1px solid var(--brand-border); }
+.price-featured-card:first-child { border-top: 0; padding-top: 0; }
+.price-featured-card:last-child { padding-bottom: 0; }
+.price-featured-media { width: 100px; min-height: 88px; flex-shrink: 0; border-radius: 14px; background: var(--brand-cream); display: flex; align-items: center; justify-content: center; padding: 6px; }
+.price-featured-photo { width: 84px; height: 84px; object-fit: contain; }
+.price-featured-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.price-featured-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.price-featured-title { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; color: var(--brand-navy); line-height: 1.3; }
+.price-featured-title-row .price-recommendation { margin-top: 0; }
+.price-featured-slogan { font-size: 12.5px; line-height: 1.45; color: var(--brand-text-muted); margin-top: 4px; }
+.price-featured-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.price-featured-price { display: inline-flex; align-items: baseline; gap: 2px; color: var(--brand-terracotta); font-weight: 700; font-variant-numeric: tabular-nums; }
+.price-featured-currency { font-size: 13px; }
+.price-featured-num { font-size: 20px; line-height: 1; }
+.price-featured-unit { font-size: 12px; font-weight: 500; color: var(--brand-text-muted); margin-left: 1px; }
+.price-featured-cta { min-height: 34px; padding: 0 16px; border-radius: 999px; background: var(--brand-terracotta); color: var(--brand-surface); font-size: 13px; font-weight: 600; flex-shrink: 0; transition: opacity 150ms ease; }
+.price-featured-cta:hover { opacity: 0.9; }
 html.dark .price-sheet { background: var(--brand-navy); border-color: var(--brand-gold); }
+html.dark .price-featured { background: var(--brand-navy); border-color: color-mix(in oklab, var(--brand-gold) 30%, transparent); }
+html.dark .price-featured-heading, html.dark .price-featured-title { color: var(--brand-cream); }
+html.dark .price-featured-more, html.dark .price-featured-slogan, html.dark .price-featured-unit { color: var(--brand-gold); }
+html.dark .price-featured-media { background: color-mix(in oklab, var(--brand-cream) 12%, transparent); }
 html.dark .price-title h3, html.dark .price-service-heading p { color: var(--brand-cream); }
 html.dark .price-scope, html.dark .price-subtitle { color: var(--brand-gold); }
 html.dark .price-title-rule span { background: var(--brand-gold); }
 @media (min-width: 640px) {
   .price-sheet { padding: 28px 28px; }
   .price-portrait { width: 88px; height: 88px; }
+  .price-featured { padding: 18px 20px; }
+  .price-featured-media { width: 124px; min-height: 100px; }
+  .price-featured-photo { width: 96px; height: 96px; }
+  .price-featured-title { font-size: 19px; }
+  .price-featured-slogan { font-size: 13.5px; }
   .price-service-heading { justify-content: center; }
   .price-service-heading p { font-size: 26px; }
   .price-table-row { font-size: 17px; }

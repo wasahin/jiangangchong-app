@@ -37,6 +37,84 @@ function PriceTable({ menu, rows = menu.rows }: { menu: ServiceMenu; rows?: Pric
   );
 }
 
+export function FeaturedPriceCards({
+  onBookStandard,
+  onBookPremium,
+  expanded,
+  onToggleMore,
+}: {
+  onBookStandard: () => void;
+  onBookPremium: () => void;
+  expanded: boolean;
+  onToggleMore: () => void;
+}) {
+  const items = [
+    {
+      id: 'standard',
+      title: '标准洗',
+      slogan: '日常洁净洗护，不含刷牙',
+      price: '80',
+      photo: washStandard.url,
+      recommended: false,
+      onBook: onBookStandard,
+    },
+    {
+      id: 'premium',
+      title: '精致洗',
+      slogan: '星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。',
+      price: '98',
+      photo: washPremium.url,
+      recommended: true,
+      onBook: onBookPremium,
+    },
+  ];
+
+  return (
+    <div className="price-featured">
+      <div className="price-featured-header">
+        <h3 className="price-featured-heading">热门服务</h3>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={onToggleMore}
+          className="price-featured-more"
+        >
+          {expanded ? '收起价目表' : '更多服务'}
+          <span aria-hidden="true">{expanded ? ' ▴' : ' ›'}</span>
+        </button>
+      </div>
+      <div className="price-featured-list">
+        {items.map((item) => (
+          <article key={item.id} className="price-featured-card">
+            <div className="price-featured-media">
+              <img src={item.photo} alt={item.title} className="price-featured-photo" />
+            </div>
+            <div className="price-featured-body">
+              <div>
+                <div className="price-featured-title-row">
+                  <h4 className="price-featured-title">{item.title}</h4>
+                  {item.recommended && <span className="price-recommendation">推荐</span>}
+                </div>
+                <p className="price-featured-slogan">{item.slogan}</p>
+              </div>
+              <div className="price-featured-footer">
+                <p className="price-featured-price">
+                  <span className="price-featured-currency">¥</span>
+                  <span className="price-featured-num">{item.price}</span>
+                  <span className="price-featured-unit">起</span>
+                </p>
+                <button type="button" onClick={item.onBook} className="price-featured-cta">
+                  去预约
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PriceMenu({ menu }: { menu: ServiceMenu }) {
   const photos = portraits[menu.id];
   return (

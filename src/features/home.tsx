@@ -11,7 +11,7 @@ import { MagazineNav } from '@/components/MagazineNav';
 import { useBookings } from '@/hooks/useBookings';
 import { ServiceType, BookingStatus } from '@/types/booking';
 import { WEIGHT_RANGES } from '@/lib/constants';
-import { PriceMenu, type ServiceMenu } from '@/components/PriceMenu';
+import { FeaturedPriceCards, PriceMenu, type ServiceMenu } from '@/components/PriceMenu';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
 import { BookingDateOnlyPicker } from '@/components/BookingDateOnlyPicker';
 import { bookedTimeSlots } from '@/lib/booking-slots';
@@ -389,6 +389,7 @@ export default function CustomerPage() {
   });
   
   const [menu, setMenu] = useState(0);
+  const [showMorePrices, setShowMorePrices] = useState(false);
   const [promoIndex, setPromoIndex] = useState(0);
   const [zoomPromo, setZoomPromo] = useState<string | null>(null);
   const promoStripRef = useRef<HTMLDivElement | null>(null);
@@ -853,6 +854,7 @@ export default function CustomerPage() {
               type="button"
               onClick={() => {
                 selectMenu(promo.menu);
+                setShowMorePrices(true);
                 document.getElementById('section-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
               className="block w-full text-left"
@@ -918,8 +920,17 @@ export default function CustomerPage() {
         <h2 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务与价目</h2>
         <p className="font-mono text-xs sm:text-sm tracking-widest mb-4">SERVICES &amp; PRICES</p>
 
-        {/* 5 个分页：4 个服务 + 1 个「单选项目」（手机上面单选项目独占一行） */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <FeaturedPriceCards
+          onBookStandard={() => selectService(ServiceType.STANDARD_WASH)}
+          onBookPremium={() => selectService(ServiceType.PREMIUM_WASH)}
+          expanded={showMorePrices}
+          onToggleMore={() => setShowMorePrices((prev) => !prev)}
+        />
+
+        {showMorePrices && (
+          <div className="mt-4">
+            {/* 5 个分页：4 个服务 + 1 个「单选项目」（手机上面单选项目独占一行） */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {SERVICE_MENUS.map((item, i) => (
             <button
               key={item.id}
@@ -975,6 +986,8 @@ export default function CustomerPage() {
             )}
           </div>
         </div>
+          </div>
+        )}
       </section>
 
       {/* Public Status Dashboard - Current Services */}
