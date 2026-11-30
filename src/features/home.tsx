@@ -1001,6 +1001,21 @@ export default function CustomerPage({
           <>
             <h2 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务与价目</h2>
             <p className="font-mono text-xs sm:text-sm tracking-widest mb-4">SERVICES &amp; PRICES</p>
+
+            {/* 五格分类放喺首页「热门服务」上方：揿边格就入第二页睇该格完整价目。 */}
+            <div className="service-category-grid" aria-label="服务分类">
+              {SERVICE_MENUS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onOpenPriceMenu?.(item.id)}
+                  className="service-category-button"
+                >
+                  {item.title}
+                </button>
+              ))}
+            </div>
+
             <FeaturedPriceCards
               onViewStandard={() => onOpenPriceMenu?.('wash', 'standard')}
               onViewPremium={() => onOpenPriceMenu?.('wash', 'premium')}

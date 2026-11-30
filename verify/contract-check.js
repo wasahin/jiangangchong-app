@@ -299,6 +299,7 @@ check('/booking 第二页存在并渲染同一套预约流程', bookingRoute.inc
 check('首页热门服务卡改为「价目表」并直接导航第二页', priceMenuSrc.includes('价目表') && !priceMenuSrc.includes('去预约') && homeRoute.includes('to: "/booking"'));
 check('唔再有更多服务／收起价目表展开机制', !now.includes('showMorePrices') && !priceMenuSrc.includes('更多服务') && !priceMenuSrc.includes('收起价目表'));
 check('五格分类置于热门服务格上方并原位切换', now.includes('service-category-grid') && now.includes('popular-price-panel') && now.includes('onClick={() => selectMenu(i)}'));
+check('首页五格分类置于「热门服务」上方并直入第二页', /service-category-grid[\s\S]*?onOpenPriceMenu\?\.\(item\.id\)[\s\S]*?<FeaturedPriceCards/.test(now) && homeRoute.includes('to: "/booking"'));
 check('完整价目及预约表只喺 bookingPage 显示', now.includes('{bookingPage && (') && now.includes('<PriceMenu menu={current} />'));
 
 done();

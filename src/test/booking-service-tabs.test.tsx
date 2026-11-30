@@ -34,15 +34,21 @@ function serviceField() {
 }
 
 describe('Homepage featured services open the separate price and booking page', () => {
-  it('uses price-sheet buttons and keeps categories, full prices and the form off the homepage', () => {
+  it('shows the five categories above 热门服务 and keeps the booking form off the homepage', () => {
     const onOpenPriceMenu = vi.fn();
     const { container } = render(<CustomerPage onOpenPriceMenu={onOpenPriceMenu} />);
 
     const buttons = screen.getAllByRole('button', { name: '价目表' });
     expect(buttons).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: '寄养住宿' })).not.toBeInTheDocument();
+    const categories = screen.getAllByRole('button', { name: /^(狗狗洗护|猫咪洗护|美容造型|寄养住宿|单选项目)$/ });
+    expect(categories).toHaveLength(5);
+    expect(container.querySelector('.service-category-grid + .price-featured')).not.toBeNull();
+    expect(screen.getByText('热门服务')).toBeInTheDocument();
     expect(container.querySelector('#booking-form')).toBeNull();
     expect(screen.queryByRole('button', { name: /更多服务|收起价目表/ })).not.toBeInTheDocument();
+
+    fireEvent.click(categories[3]!);
+    expect(onOpenPriceMenu).toHaveBeenLastCalledWith('boarding');
 
     fireEvent.click(buttons[0]!);
     expect(onOpenPriceMenu).toHaveBeenLastCalledWith('wash', 'standard');

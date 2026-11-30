@@ -17,3 +17,5 @@
     - Preview checked on mobile/desktop; status cards checked using test bookings. Live-site confirmation awaits the next external deployment.
 12. [x] 首页两张热门服务卡改用「价目表」按钮，直入独立 `/booking` 页；五格分类置于「热门服务」上方并原位切换价目，不再使用展开或长滚动。
     - 标准洗／精致洗会保留所选服务；手机 137 项、前端 31 项、静态合约 106 项及电脑浏览器检查全部通过。
+13. [x] 五格分类同时放到首页「热门服务」上方，揿边格就入第二页显示该格完整价目及预约表。
+    - 手机 139 项、前端 34 项、静态合约 107 项及电脑浏览器检查全部通过；首页仍然冇预约表。

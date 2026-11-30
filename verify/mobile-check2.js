@@ -268,10 +268,13 @@ async function pickDate(page, labelText, value) {
   console.log('--- B3. 热门服务「价目表」直接跳第二页 ---');
   const homeLayers = await page.evaluate(() => ({
     form: !!document.querySelector('#booking-form'),
-    categories: !!document.querySelector('.service-category-grid'),
     oldToggles: document.body.innerText.includes('更多服务') || document.body.innerText.includes('收起价目表'),
+    categories: document.querySelectorAll('.service-category-grid .service-category-button').length,
+    gridBeforeFeatured: !!document.querySelector('.service-category-grid + .price-featured'),
+    heading: document.querySelector('.service-category-grid + .price-featured .price-featured-heading')?.textContent,
   }));
-  check('首页唔再放完整分类及预约表', !homeLayers.form && !homeLayers.categories && !homeLayers.oldToggles, JSON.stringify(homeLayers));
+  check('首页唔再放完整价目及预约表', !homeLayers.form && !homeLayers.oldToggles, JSON.stringify(homeLayers));
+  check('首页五格分类喺「热门服务」上方', homeLayers.categories === 5 && homeLayers.gridBeforeFeatured && homeLayers.heading === '热门服务', JSON.stringify(homeLayers));
   await page.evaluate(() => document.querySelectorAll('.price-featured-cta')[0]?.click());
   await sleep(1200);
   const standardPage = await page.evaluate(() => ({
@@ -297,6 +300,24 @@ async function pickDate(page, labelText, value) {
     service: document.querySelector('#booking-form select')?.value,
   }));
   check('精致洗价目表按钮直入第二页并保留精致洗', premiumPage.path === '/booking' && premiumPage.query.includes('service=premium') && premiumPage.service === '精致洗', JSON.stringify(premiumPage));
+
+  await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
+  await sleep(600);
+  await page.evaluate(() => {
+    const target = Array.from(document.querySelectorAll('.service-category-grid .service-category-button'))
+      .find(b => b.textContent.trim() === '寄养住宿');
+    target?.click();
+  });
+  await sleep(1000);
+  const categoryPage = await page.evaluate(() => ({
+    path: location.pathname,
+    query: location.search,
+    service: document.querySelector('#booking-form select')?.value,
+    current: document.querySelector('.price-featured-current')?.textContent,
+    top: window.scrollY,
+  }));
+  check('首页分类掣直入第二页并显示该格价目', categoryPage.path === '/booking' && categoryPage.query.includes('menu=boarding') && categoryPage.service === '寄养' && categoryPage.current === '寄养住宿' && categoryPage.top < 5, JSON.stringify(categoryPage));
+  await page.screenshot({ path: path.join(OUT, 'r2-home-category-boarding.png') });
 
   console.log('--- C. 獨立价目预约頁：分類 + 價目表排版 + 字級 ---');
   await page.goto(BASE + '/booking', { waitUntil: 'networkidle2', timeout: 60000 });
