@@ -414,10 +414,9 @@ html.dark .corner-frame::after { border-color: var(--brand-gold); }
 .price-featured-current { font-size: 13px; font-weight: 600; color: var(--brand-text-muted); }
 .price-featured-back { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--brand-border); background: var(--brand-cream); color: var(--brand-navy); font-size: 13px; font-weight: 600; transition: background 150ms ease; }
 .price-featured-back:hover { background: var(--brand-gold); color: var(--brand-ink); }
-.service-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.service-category-button { min-height: 76px; padding: 14px 10px; border: 1px solid var(--brand-border); border-radius: 22px; background: var(--brand-surface); color: var(--brand-navy); font-family: 'Noto Serif SC', serif; font-size: 19px; font-weight: 700; box-shadow: 3px 3px 10px color-mix(in oklab, var(--brand-navy) 7%, transparent); transition: background 150ms ease, color 150ms ease; }
-.service-category-button[aria-pressed="true"] { background: var(--brand-navy); color: var(--brand-surface); box-shadow: inset 2px 2px 6px color-mix(in oklab, var(--brand-ink) 20%, transparent); }
-.service-category-button:last-child { grid-column: 1 / -1; }
+.service-category-grid { display: flex; align-items: stretch; gap: 4px; padding: 4px; border-radius: 14px; background: var(--brand-cream); border: 1px solid var(--brand-border); margin-bottom: 12px; }
+.service-category-button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 6px 2px; border: 0; border-radius: 10px; background: transparent; color: var(--brand-text-muted); font-family: 'Noto Serif SC', serif; font-size: 12.5px; font-weight: 600; white-space: nowrap; text-align: center; transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.service-category-button[aria-pressed="true"] { background: var(--brand-navy); color: var(--brand-surface); font-weight: 700; box-shadow: 0 2px 6px color-mix(in oklab, var(--brand-navy) 18%, transparent); }
 .popular-price-panel .price-sheet { margin-top: 4px; padding: 16px 14px; border-radius: 12px; max-height: 310px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .price-featured-list { display: grid; gap: 12px; }
 .price-featured-card { display: flex; gap: 12px; align-items: stretch; padding: 10px 0; border-top: 1px solid var(--brand-border); }
@@ -442,7 +441,8 @@ html.dark .price-featured { background: var(--brand-navy); border-color: color-m
 html.dark .price-featured-heading, html.dark .price-featured-title { color: var(--brand-cream); }
 html.dark .price-featured-current, html.dark .price-featured-slogan, html.dark .price-featured-unit { color: var(--brand-gold); }
 html.dark .price-featured-back { background: color-mix(in oklab, var(--brand-cream) 12%, transparent); color: var(--brand-cream); border-color: color-mix(in oklab, var(--brand-gold) 35%, transparent); }
-html.dark .service-category-button { background: var(--brand-navy); color: var(--brand-cream); border-color: color-mix(in oklab, var(--brand-gold) 30%, transparent); }
+html.dark .service-category-grid { background: color-mix(in oklab, var(--brand-cream) 10%, transparent); border-color: color-mix(in oklab, var(--brand-gold) 30%, transparent); }
+html.dark .service-category-button { background: transparent; color: var(--brand-cream); }
 html.dark .service-category-button[aria-pressed="true"] { background: var(--brand-gold); color: var(--brand-navy); }
 html.dark .price-featured-media { background: color-mix(in oklab, var(--brand-cream) 12%, transparent); }
 html.dark .price-title h3, html.dark .price-service-heading p { color: var(--brand-cream); }
@@ -454,6 +454,7 @@ html.dark .price-title-rule span { background: var(--brand-gold); }
   .price-service-headings { gap: 16px; margin-bottom: 16px; }
   .price-portrait { width: 88px; height: 88px; }
   .price-featured { padding: 18px 20px; }
+  .service-category-button { min-height: 40px; font-size: 14px; padding: 8px 6px; }
   .price-featured-media { width: 124px; min-height: 100px; }
   .price-featured-photo { width: 96px; height: 96px; }
   .price-featured-title { font-size: 19px; }

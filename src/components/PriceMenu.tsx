@@ -67,8 +67,8 @@ const FEATURED_BY_MENU: Record<Exclude<ServiceMenuId, 'extras'>, { label: string
   grooming: {
     label: '美容造型',
     items: [
-      { id: 'grooming-standard', title: '标准洗', slogan: '日常洁净洗护，不含刷牙', price: '120', unit: '起', photo: groomingStandard.url, recommended: false, service: 'standard' },
-      { id: 'grooming-premium', title: '精致洗', slogan: '星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。', price: '180', unit: '起', photo: groomingPremium.url, recommended: true, service: 'premium' },
+      { id: 'grooming-standard', title: '标准', slogan: '含基础洗护与日常修剪，保持整洁清爽', price: '120', unit: '起', photo: groomingStandard.url, recommended: false, service: 'standard' },
+      { id: 'grooming-premium', title: '精致', slogan: '含星级洗护与全身精细造型剪毛，贴合品种轮廓', price: '180', unit: '起', photo: groomingPremium.url, recommended: true, service: 'premium' },
     ],
   },
   boarding: {

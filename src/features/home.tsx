@@ -1212,22 +1212,6 @@ export default function CustomerPage({
           customShadow="0 0 0 1px #E6DCCB"
           
         >
-          <div className="flex items-start gap-4 mb-4">
-            <img
-              src="/logo-jingangchong.png"
-              alt="金刚宠"
-              className="h-[52px] w-auto flex-shrink-0 select-none"
-              draggable={false}
-            />
-            <div className="flex-1">
-              <h3 className="font-display-italic text-2xl text-gray-900">金刚宠宠物美容</h3>
-              <p className="text-sm text-gray-500 mt-0.5">专业宠物美容护理服务</p>
-              <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-brand-v3-gold mt-1">
-                Premier Pet Grooming Studio
-              </p>
-            </div>
-          </div>
-
           <div className="bg-brand-v3-warning/10 rounded-neumo-button p-3 mb-4 shadow-neumo-pressed-sm">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-v3-warning/25 text-brand-v3-warning rounded-neumo-pill text-xs font-medium">
               <WarningGlyph size={12} />
