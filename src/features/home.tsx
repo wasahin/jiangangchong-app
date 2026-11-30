@@ -401,6 +401,7 @@ export default function CustomerPage({
   });
   
   const [menu, setMenu] = useState(initialMenu);
+  const [showFullPriceTable, setShowFullPriceTable] = useState(false);
   const [promoIndex, setPromoIndex] = useState(0);
   const [zoomPromo, setZoomPromo] = useState<string | null>(null);
   const promoStripRef = useRef<HTMLDivElement | null>(null);
@@ -672,6 +673,7 @@ export default function CustomerPage({
 
   const selectMenu = (index: number) => {
     setMenu(index);
+    setShowFullPriceTable(false);
     const selected = SERVICE_MENUS[index];
     if (!selected || selected.id === 'extras') return;
     setFormData(previous => ({
@@ -929,98 +931,103 @@ export default function CustomerPage({
       {/* ── 服務捷徑 + 價目表 ── */}
       <section id="section-status" className="scroll-mt-20">
         {bookingPage ? (
-          <>
-            <header className="mb-5">
-              <h1 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务价目与预约</h1>
-              <p className="font-mono text-xs sm:text-sm tracking-widest mt-1">SERVICES, PRICES &amp; BOOKING</p>
-            </header>
-
-            {/* 五格分类固定喺热门服务上方，揿掣只换同一格入面嘅内容。 */}
-            <div className="service-category-grid" aria-label="服务分类">
-              {SERVICE_MENUS.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={menu === i}
-                  onClick={() => selectMenu(i)}
-                  className="service-category-button"
-                >
-                  {item.title}
-                </button>
-              ))}
-            </div>
-
-            <div className="price-featured popular-price-panel">
-              <div className="price-featured-header">
-                <h2 className="price-featured-heading">热门服务</h2>
-                <span className="price-featured-current">{current.title}</span>
-              </div>
-              <div className="price-sheet">
-                <PriceMenu menu={current} />
-
-                {current.id === 'boarding' && (
-                  <RoomBoard
-                    rooms={mergeRooms(boardLive)}
-                    failed={boardLoaded && boardLive === null}
-                    date={boardDate}
-                    onDateChange={setBoardDate}
-                  />
-                )}
-
-                <ul className="mt-4 space-y-1.5 text-[13px] sm:text-sm leading-relaxed text-gray-500">
-                  {current.notes.map((note) => (
-                    <li key={note}>· {note}</li>
-                  ))}
-                </ul>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {current.id === 'wash' && (
-                    <>
-                      <Button variant="pink" onClick={() => selectService(ServiceType.STANDARD_WASH)}>预约此服务 · 标准洗</Button>
-                      <Button variant="pink" onClick={() => selectService(ServiceType.PREMIUM_WASH)}>预约此服务 · 精致洗</Button>
-                    </>
-                  )}
-                  {current.id === 'grooming' && (
-                    <Button variant="pink" onClick={() => selectService(ServiceType.GROOMING)}>预约此服务 · 美容</Button>
-                  )}
-                  {(current.id === 'cat' || current.id === 'boarding') && (
-                    current.id === 'cat' ? (
-                      <Button onClick={() => goToAvailableSlots(ServiceType.PREMIUM_WASH, '猫咪洗护')}>查看可约档期</Button>
-                    ) : (
-                      <Button onClick={() => goToAvailableSlots(ServiceType.BOARDING, '')}>查看可约档期</Button>
-                    )
-                  )}
-                  {current.id === 'extras' && (
-                    <Button onClick={() => goToAvailableSlots(null, '')}>查看可约档期</Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </>
+          <header className="mb-5">
+            <h1 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务价目与预约</h1>
+            <p className="font-mono text-xs sm:text-sm tracking-widest mt-1">SERVICES, PRICES &amp; BOOKING</p>
+          </header>
         ) : (
           <>
             <h2 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务与价目</h2>
             <p className="font-mono text-xs sm:text-sm tracking-widest mb-4">SERVICES &amp; PRICES</p>
-
-            {/* 五格分类放喺首页「热门服务」上方：揿边格就入第二页睇该格完整价目。 */}
-            <div className="service-category-grid" aria-label="服务分类">
-              {SERVICE_MENUS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onOpenPriceMenu?.(item.id)}
-                  className="service-category-button"
-                >
-                  {item.title}
-                </button>
-              ))}
-            </div>
-
-            <FeaturedPriceCards
-              onViewStandard={() => onOpenPriceMenu?.('wash', 'standard')}
-              onViewPremium={() => onOpenPriceMenu?.('wash', 'premium')}
-            />
           </>
+        )}
+
+        {/* 五格分类固定喺热门服务上方，揿掣只换同一格入面嘅内容。 */}
+        <div className="service-category-grid" aria-label="服务分类">
+          {SERVICE_MENUS.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={menu === i}
+              onClick={() => selectMenu(i)}
+              className="service-category-button"
+            >
+              {item.title}
+            </button>
+          ))}
+        </div>
+
+        {current.id === 'extras' || showFullPriceTable ? (
+          <div className="price-featured popular-price-panel">
+            <div className="price-featured-header">
+              <div className="flex items-center gap-2">
+                {current.id !== 'extras' && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullPriceTable(false)}
+                    className="price-featured-back"
+                    aria-label="返回热门服务"
+                  >
+                    ← 返回
+                  </button>
+                )}
+                <h3 className="price-featured-heading">热门服务</h3>
+              </div>
+              <span className="price-featured-current">{current.title}</span>
+            </div>
+            <div className="price-sheet">
+              <PriceMenu menu={current} />
+
+              {current.id === 'boarding' && (
+                <RoomBoard
+                  rooms={mergeRooms(boardLive)}
+                  failed={boardLoaded && boardLive === null}
+                  date={boardDate}
+                  onDateChange={setBoardDate}
+                />
+              )}
+
+              <ul className="mt-4 space-y-1.5 text-[13px] sm:text-sm leading-relaxed text-gray-500">
+                {current.notes.map((note) => (
+                  <li key={note}>· {note}</li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {current.id === 'wash' && (
+                  <>
+                    <Button variant="pink" onClick={() => selectService(ServiceType.STANDARD_WASH)}>预约此服务 · 标准洗</Button>
+                    <Button variant="pink" onClick={() => selectService(ServiceType.PREMIUM_WASH)}>预约此服务 · 精致洗</Button>
+                  </>
+                )}
+                {current.id === 'grooming' && (
+                  <Button variant="pink" onClick={() => selectService(ServiceType.GROOMING)}>预约此服务 · 美容</Button>
+                )}
+                {(current.id === 'cat' || current.id === 'boarding') && (
+                  current.id === 'cat' ? (
+                    <Button onClick={() => goToAvailableSlots(ServiceType.PREMIUM_WASH, '猫咪洗护')}>查看可约档期</Button>
+                  ) : (
+                    <Button onClick={() => goToAvailableSlots(ServiceType.BOARDING, '')}>查看可约档期</Button>
+                  )
+                )}
+                {current.id === 'extras' && (
+                  <Button onClick={() => goToAvailableSlots(null, '')}>查看可约档期</Button>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <FeaturedPriceCards
+            menuId={current.id}
+            onOpenPrices={(service) => {
+              if (service === 'standard' && (current.id === 'wash' || current.id === 'cat')) {
+                setFormData(previous => ({ ...previous, serviceType: ServiceType.STANDARD_WASH }));
+              } else if (service === 'premium' && (current.id === 'wash' || current.id === 'cat')) {
+                setFormData(previous => ({ ...previous, serviceType: ServiceType.PREMIUM_WASH }));
+              }
+              setShowFullPriceTable(true);
+            }}
+          />
         )}
       </section>
 
@@ -1199,8 +1206,7 @@ export default function CustomerPage({
       </details>
       )}
       
-      {/* Booking Form — 独立第二页，唔再塞喺首页底部 */}
-      {bookingPage && (
+      {/* Booking Form — 一直留喺第一页，切换热门服务第二层唔会离开 */}
       <div id="booking-form" className="scroll-mt-20">
         <NeumorphicCard
           customShadow="0 0 0 1px #E6DCCB"
@@ -1234,69 +1240,7 @@ export default function CustomerPage({
 
           <div className="border-t border-dashed border-brand-v3-gold/25 mb-4" />
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">主人姓名 *</label>
-              <input
-                type="text"
-                required
-                value={formData.ownerName}
-                onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-                placeholder="请输入您的姓名"
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">联系电话</label>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-                placeholder="请输入手机号码"
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">宠物名字 *</label>
-              <input
-                type="text"
-                required
-                value={formData.petName}
-                onChange={(e) => setFormData({ ...formData, petName: e.target.value })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-                placeholder="请输入宠物名字"
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">服务类型 *</label>
-              <select
-                value={formData.serviceType}
-                onChange={(e) => setFormData({ ...formData, serviceType: e.target.value as ServiceType })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-              >
-                <option value={ServiceType.PREMIUM_WASH}>精致洗</option>
-                <option value={ServiceType.STANDARD_WASH}>标准洗</option>
-                <option value={ServiceType.GROOMING}>美容</option>
-                <option value={ServiceType.BOARDING}>寄养</option>
-              </select>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">体重范围 *</label>
-              <select
-                value={formData.weightRange}
-                onChange={(e) => setFormData({ ...formData, weightRange: e.target.value })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-              >
-                {WEIGHT_RANGES.map(range => (
-                  <option key={range.label} value={range.label}>{range.label}</option>
-                ))}
-              </select>
-            </div>
-            
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             <BookingDateTimePicker
               date={formData.bookingDate}
               time={formData.bookingTime}
@@ -1309,16 +1253,16 @@ export default function CustomerPage({
               }))}
               onTimeChange={(bookingTime) => setFormData(previous => ({ ...previous, bookingTime }))}
             />
-            
+
             {/* ROOM-FIELDS-BEGIN 2026-11-27 用户确认新增：寄养拣房 + 退房日期 */}
             {formData.serviceType === ServiceType.BOARDING && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">选择房间 *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">选择房间 *</label>
                   <select
                     value={selectedRoom}
                     onChange={(e) => setSelectedRoom(e.target.value)}
-                    className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
+                    className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
                   >
                     <option value="">请选择房间</option>
                     {formRoomOptions.map((room) => (
@@ -1344,48 +1288,113 @@ export default function CustomerPage({
             )}
             {/* ROOM-FIELDS-END */}
 
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">主人姓名 *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.ownerName}
+                  onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
+                  placeholder="请输入您的姓名"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">宠物名字 *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.petName}
+                  onChange={(e) => setFormData({ ...formData, petName: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
+                  placeholder="请输入宠物名字"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">服务类型 *</label>
+                <select
+                  aria-label="服务类型"
+                  value={formData.serviceType}
+                  onChange={(e) => setFormData({ ...formData, serviceType: e.target.value as ServiceType })}
+                  className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
+                >
+                  <option value={ServiceType.PREMIUM_WASH}>精致洗</option>
+                  <option value={ServiceType.STANDARD_WASH}>标准洗</option>
+                  <option value={ServiceType.GROOMING}>美容</option>
+                  <option value={ServiceType.BOARDING}>寄养</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">体重范围 *</label>
+                <select
+                  value={formData.weightRange}
+                  onChange={(e) => setFormData({ ...formData, weightRange: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
+                >
+                  {WEIGHT_RANGES.map(range => (
+                    <option key={range.label} value={range.label}>{range.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">疫苗日期</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">疫苗日期</label>
               <input
                 type="date"
                 value={formData.vaccineDate}
                 onChange={(e) => setFormData({ ...formData, vaccineDate: e.target.value })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all"
+                className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm"
               />
             </div>
-            
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">曾在其他店美容</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">曾在其他店美容</label>
                 <select
                   value={formData.outsideGroomed}
                   onChange={(e) => setFormData({ ...formData, outsideGroomed: e.target.value })}
-                  className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
+                  className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
                 >
                   <option value="Yes">是</option>
                   <option value="No">否</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">情绪稳定</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">情绪稳定</label>
                 <select
                   value={formData.emotionStable}
                   onChange={(e) => setFormData({ ...formData, emotionStable: e.target.value })}
-                  className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
+                  className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
                 >
                   <option value="Yes">是</option>
                   <option value="No">否</option>
                 </select>
               </div>
             </div>
-            
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">备注</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+              <input
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-sm text-gray-900"
+                placeholder="请输入手机号码"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">备注</label>
               <textarea
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all resize-none text-gray-900"
-                rows={3}
+                className="w-full px-3 py-2.5 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all resize-none text-sm text-gray-900"
+                rows={2}
                 placeholder="如有特殊需求请备注"
               />
             </div>
@@ -1421,7 +1430,6 @@ export default function CustomerPage({
           </form>
         </NeumorphicCard>
       </div>
-      )}
       
       <footer className="text-center py-6">
         <a 

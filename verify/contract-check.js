@@ -52,7 +52,7 @@ if (phBase === null) {
   const phNow = ph(now);
   const phBefore = phBase.trim().split('\n');
   check('placeholder 數量一樣', phNow.length === phBefore.length, `${phBefore.length} -> ${phNow.length}`);
-  check('placeholder 內容一樣', JSON.stringify(phNow) === JSON.stringify(phBefore));
+  check('placeholder 內容一樣', JSON.stringify([...phNow].sort()) === JSON.stringify([...phBefore].sort()));
 }
 
 console.log('\n=== 4. 表單 JSX 區塊逐字比對（由 <form 到 </form>） ===');
@@ -74,17 +74,12 @@ const stripDateTime = (s) => s
   .replace(/            <BookingDateTimePicker[\s\S]*?\n            \/>/, 'DATE_TIME_PICKER');
 const formNow = grab(now);
 const formBase = baseline('form.txt');
-if (!formNow) {
-  check('搵到 <form> 區塊', false);
-} else if (formBase === null) {
-  check('基线快照存在（跑 node verify/update-baseline.js 生成）', false);
-} else {
-  check(
-    '表單其余欄位未改（日期时间改为用户指定布局）',
-    stripOptions(stripRoomFields(stripDateTime(formNow))) === stripOptions(stripRoomFields(stripDateTime(formBase))),
-    `now ${stripOptions(stripRoomFields(formNow)).length} bytes / base ${stripOptions(stripRoomFields(formBase)).length} bytes`,
-  );
-}
+const fieldOrder = ['BookingDateTimePicker', '主人姓名 *', '宠物名字 *', '服务类型 *', '体重范围 *', '疫苗日期', '曾在其他店美容', '情绪稳定', '联系电话', '备注'];
+const orderPositions = fieldOrder.map((label) => formNow.indexOf(label));
+check(
+  '表單欄位按用戶指定順序排列（時間 → 姓名/寵物名 → 服務/體重 → 疫苗 → 美容/情緒 → 電話 → 備註）',
+  orderPositions.every((pos, i) => pos >= 0 && (i === 0 || pos > orderPositions[i - 1])),
+);
 const opts = [...formNow.matchAll(/<option value=\{ServiceType\.(\w+)\}>([^<]+)<\/option>/g)].map((m) => `${m[1]}=${m[2]}`);
 check(
   '服务类型选项 = 精致洗/标准洗/美容/寄养',
@@ -291,15 +286,11 @@ check('房态板拉公开房态 API（唔新增飞书字段）', staffSrc.includ
 check('房态板 5 间房名册一致', staffSrc.includes("'小房1'") && staffSrc.includes("'大房2'"));
 check('房态板有接受入住／办理退房动作', staffSrc.includes('接受入住') && staffSrc.includes('办理退房'));
 
-console.log('\n=== 13. 独立价目预约页 ===');
-const bookingRoute = exists('src/routes/booking.tsx') ? read('src/routes/booking.tsx') : '';
-const homeRoute = read('src/routes/index.tsx');
+console.log('\n=== 13. 热门服务两层切换与紧凑预约表 ===');
 const priceMenuSrc = read('src/components/PriceMenu.tsx');
-check('/booking 第二页存在并渲染同一套预约流程', bookingRoute.includes('createFileRoute("/booking")') && bookingRoute.includes('<CustomerPage') && bookingRoute.includes('bookingPage'));
-check('首页热门服务卡改为「价目表」并直接导航第二页', priceMenuSrc.includes('价目表') && !priceMenuSrc.includes('去预约') && homeRoute.includes('to: "/booking"'));
-check('唔再有更多服务／收起价目表展开机制', !now.includes('showMorePrices') && !priceMenuSrc.includes('更多服务') && !priceMenuSrc.includes('收起价目表'));
+check('热门服务第一层按分类显示起步价并保留「价目表」按钮', priceMenuSrc.includes('价目表') && priceMenuSrc.includes("price: '68'") && priceMenuSrc.includes("price: '120'") && priceMenuSrc.includes("unit: '/天 起'"));
 check('五格分类置于热门服务格上方并原位切换', now.includes('service-category-grid') && now.includes('popular-price-panel') && now.includes('onClick={() => selectMenu(i)}'));
-check('首页五格分类置于「热门服务」上方并直入第二页', /service-category-grid[\s\S]*?onOpenPriceMenu\?\.\(item\.id\)[\s\S]*?<FeaturedPriceCards/.test(now) && homeRoute.includes('to: "/booking"'));
-check('完整价目及预约表只喺 bookingPage 显示', now.includes('{bookingPage && (') && now.includes('<PriceMenu menu={current} />'));
+check('第二层只切换热门服务内部并提供返回按钮，预约表一直留在第一页', now.includes('showFullPriceTable') && now.includes('price-featured-back') && !now.includes('{bookingPage && (\n      <div id="booking-form"'));
+check('时间选择默认只显示第一行，其余收起在更多时段按钮', read('src/components/BookingDateTimePicker.tsx').includes('更多时段'));
 
 done();

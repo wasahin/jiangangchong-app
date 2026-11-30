@@ -38,41 +38,64 @@ function PriceTable({ menu, rows = menu.rows }: { menu: ServiceMenu; rows?: Pric
   );
 }
 
+type FeaturedItem = {
+  id: string;
+  title: string;
+  slogan: string;
+  price: string;
+  unit: string;
+  photo: string;
+  recommended: boolean;
+  service?: 'standard' | 'premium';
+};
+
+const FEATURED_BY_MENU: Record<Exclude<ServiceMenuId, 'extras'>, { label: string; items: FeaturedItem[] }> = {
+  wash: {
+    label: '狗狗洗护',
+    items: [
+      { id: 'wash-standard', title: '标准洗', slogan: '日常洁净洗护，不含刷牙', price: '80', unit: '起', photo: washStandard.url, recommended: false, service: 'standard' },
+      { id: 'wash-premium', title: '精致洗', slogan: '星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。', price: '98', unit: '起', photo: washPremium.url, recommended: true, service: 'premium' },
+    ],
+  },
+  cat: {
+    label: '猫咪洗护',
+    items: [
+      { id: 'cat-standard', title: '标准洗', slogan: '日常洁净洗护，不含刷牙', price: '68', unit: '起', photo: catStandard.url, recommended: false, service: 'standard' },
+      { id: 'cat-premium', title: '精致洗', slogan: '星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。', price: '88', unit: '起', photo: catPremium.url, recommended: true, service: 'premium' },
+    ],
+  },
+  grooming: {
+    label: '美容造型',
+    items: [
+      { id: 'grooming-standard', title: '标准洗', slogan: '日常洁净洗护，不含刷牙', price: '120', unit: '起', photo: groomingStandard.url, recommended: false, service: 'standard' },
+      { id: 'grooming-premium', title: '精致洗', slogan: '星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。', price: '180', unit: '起', photo: groomingPremium.url, recommended: true, service: 'premium' },
+    ],
+  },
+  boarding: {
+    label: '寄养住宿',
+    items: [
+      { id: 'boarding-stay', title: '寄养住宿', slogan: '独立舒适房型，定时巡护与喂食记录', price: '80', unit: '/天 起', photo: boardingRest.url, recommended: false },
+    ],
+  },
+};
+
 export function FeaturedPriceCards({
-  onViewStandard,
-  onViewPremium,
+  menuId,
+  onOpenPrices,
 }: {
-  onViewStandard: () => void;
-  onViewPremium: () => void;
+  menuId: Exclude<ServiceMenuId, 'extras'>;
+  onOpenPrices: (service?: 'standard' | 'premium') => void;
 }) {
-  const items = [
-    {
-      id: 'standard',
-      title: '标准洗',
-      slogan: '日常洁净洗护，不含刷牙',
-      price: '80',
-      photo: washStandard.url,
-      recommended: false,
-      onView: onViewStandard,
-    },
-    {
-      id: 'premium',
-      title: '精致洗',
-      slogan: '星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。',
-      price: '98',
-      photo: washPremium.url,
-      recommended: true,
-      onView: onViewPremium,
-    },
-  ];
+  const group = FEATURED_BY_MENU[menuId];
 
   return (
-    <div className="price-featured">
+    <div className="price-featured popular-price-panel">
       <div className="price-featured-header">
         <h3 className="price-featured-heading">热门服务</h3>
+        <span className="price-featured-current">{group.label}</span>
       </div>
       <div className="price-featured-list">
-        {items.map((item) => (
+        {group.items.map((item) => (
           <article key={item.id} className="price-featured-card">
             <div className="price-featured-media">
               <img src={item.photo} alt={item.title} className="price-featured-photo" />
@@ -89,9 +112,9 @@ export function FeaturedPriceCards({
                 <p className="price-featured-price">
                   <span className="price-featured-currency">¥</span>
                   <span className="price-featured-num">{item.price}</span>
-                  <span className="price-featured-unit">起</span>
+                  <span className="price-featured-unit">{item.unit}</span>
                 </p>
-                <button type="button" onClick={item.onView} className="price-featured-cta">
+                <button type="button" onClick={() => onOpenPrices(item.service)} className="price-featured-cta">
                   价目表
                 </button>
               </div>

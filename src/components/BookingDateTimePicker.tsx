@@ -11,10 +11,16 @@ interface Props {
   onTimeChange: (time: string) => void;
 }
 
+const FIRST_ROW_COUNT = 5;
+
 export function BookingDateTimePicker({ date, time, times, bookedSlots, onDateChange, onTimeChange }: Props) {
   const [error, setError] = useState('');
+  const [showAllTimes, setShowAllTimes] = useState(false);
   const dateRef = useRef<HTMLButtonElement>(null);
   const timeRef = useRef<HTMLButtonElement>(null);
+  const hasMoreTimes = times.length > FIRST_ROW_COUNT;
+  const selectedHidden = Boolean(time && times.indexOf(time) >= FIRST_ROW_COUNT);
+  const visibleTimes = showAllTimes || selectedHidden ? times : times.slice(0, FIRST_ROW_COUNT);
 
   return (
     <section id="booking-date-time" className="booking-date-time" aria-label="选择预约时间">
@@ -29,7 +35,7 @@ export function BookingDateTimePicker({ date, time, times, bookedSlots, onDateCh
         }}
       />
       <div className="booking-time-grid" role="group" aria-label="预约时间">
-        {times.map((slot, index) => (
+        {visibleTimes.map((slot, index) => (
           <Button
             ref={index === 0 ? timeRef : undefined}
             type="button"
@@ -49,6 +55,18 @@ export function BookingDateTimePicker({ date, time, times, bookedSlots, onDateCh
           </Button>
         ))}
       </div>
+      {hasMoreTimes && (
+        <div className="mt-2.5 flex justify-center">
+          <button
+            type="button"
+            className="booking-time-more"
+            aria-expanded={showAllTimes || selectedHidden}
+            onClick={() => setShowAllTimes((prev) => !prev)}
+          >
+            {showAllTimes || selectedHidden ? '收起时段 ▲' : '更多时段 ▼'}
+          </button>
+        </div>
+      )}
       <input
         type="text"
         className="sr-only"

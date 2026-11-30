@@ -412,6 +412,8 @@ html.dark .corner-frame::after { border-color: var(--brand-gold); }
 .price-featured-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .price-featured-heading { font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 700; color: var(--brand-navy); }
 .price-featured-current { font-size: 13px; font-weight: 600; color: var(--brand-text-muted); }
+.price-featured-back { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--brand-border); background: var(--brand-cream); color: var(--brand-navy); font-size: 13px; font-weight: 600; transition: background 150ms ease; }
+.price-featured-back:hover { background: var(--brand-gold); color: var(--brand-ink); }
 .service-category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .service-category-button { min-height: 76px; padding: 14px 10px; border: 1px solid var(--brand-border); border-radius: 22px; background: var(--brand-surface); color: var(--brand-navy); font-family: 'Noto Serif SC', serif; font-size: 19px; font-weight: 700; box-shadow: 3px 3px 10px color-mix(in oklab, var(--brand-navy) 7%, transparent); transition: background 150ms ease, color 150ms ease; }
 .service-category-button[aria-pressed="true"] { background: var(--brand-navy); color: var(--brand-surface); box-shadow: inset 2px 2px 6px color-mix(in oklab, var(--brand-ink) 20%, transparent); }
@@ -439,6 +441,7 @@ html.dark .price-sheet { background: var(--brand-navy); border-color: var(--bran
 html.dark .price-featured { background: var(--brand-navy); border-color: color-mix(in oklab, var(--brand-gold) 30%, transparent); }
 html.dark .price-featured-heading, html.dark .price-featured-title { color: var(--brand-cream); }
 html.dark .price-featured-current, html.dark .price-featured-slogan, html.dark .price-featured-unit { color: var(--brand-gold); }
+html.dark .price-featured-back { background: color-mix(in oklab, var(--brand-cream) 12%, transparent); color: var(--brand-cream); border-color: color-mix(in oklab, var(--brand-gold) 35%, transparent); }
 html.dark .service-category-button { background: var(--brand-navy); color: var(--brand-cream); border-color: color-mix(in oklab, var(--brand-gold) 30%, transparent); }
 html.dark .service-category-button[aria-pressed="true"] { background: var(--brand-gold); color: var(--brand-navy); }
 html.dark .price-featured-media { background: color-mix(in oklab, var(--brand-cream) 12%, transparent); }
@@ -472,6 +475,9 @@ html.dark .price-title-rule span { background: var(--brand-gold); }
 .booking-time-option { height: 38px; padding-inline: 0; border-radius: 6px; background: var(--brand-cream); color: var(--brand-navy); font-variant-numeric: tabular-nums; }
 .booking-time-option[aria-pressed="true"] { background: var(--brand-gold); color: var(--brand-ink); }
 .booking-time-option:disabled { text-decoration: line-through; opacity: 0.4; }
+.booking-time-more { padding: 4px 14px; border-radius: 999px; border: 1px solid var(--brand-border); background: var(--brand-cream); color: var(--brand-navy); font-size: 12.5px; font-weight: 600; }
+.booking-time-more:hover { background: var(--brand-gold); color: var(--brand-ink); }
+html.dark .booking-time-more { background: color-mix(in oklab, var(--brand-cream) 12%, transparent); color: var(--brand-gold); }
 .booking-date-option:hover, .booking-time-option:not(:disabled):hover { background: var(--brand-gold); color: var(--brand-ink); }
 html.dark .booking-date-time { color: var(--brand-cream); }
 html.dark .booking-calendar-trigger, html.dark .booking-date-arrow, html.dark .booking-date-option { color: var(--brand-gold); }

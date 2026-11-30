@@ -30,44 +30,38 @@ afterEach(async () => {
 });
 
 function serviceField() {
-  return screen.getAllByRole('combobox')[0];
+  return screen.getByRole('combobox', { name: '服务类型' });
 }
 
-describe('Homepage featured services open the separate price and booking page', () => {
-  it('shows the five categories above 热门服务 and keeps the booking form off the homepage', () => {
-    const onOpenPriceMenu = vi.fn();
-    const { container } = render(<CustomerPage onOpenPriceMenu={onOpenPriceMenu} />);
-
-    const buttons = screen.getAllByRole('button', { name: '价目表' });
-    expect(buttons).toHaveLength(2);
-    const categories = screen.getAllByRole('button', { name: /^(狗狗洗护|猫咪洗护|美容造型|寄养住宿|单选项目)$/ });
-    expect(categories).toHaveLength(5);
-    expect(container.querySelector('.service-category-grid + .price-featured')).not.toBeNull();
-    expect(screen.getByText('热门服务')).toBeInTheDocument();
-    expect(container.querySelector('#booking-form')).toBeNull();
-    expect(screen.queryByRole('button', { name: /更多服务|收起价目表/ })).not.toBeInTheDocument();
-
-    fireEvent.click(categories[3]!);
-    expect(onOpenPriceMenu).toHaveBeenLastCalledWith('boarding');
-
-    fireEvent.click(buttons[0]!);
-    expect(onOpenPriceMenu).toHaveBeenLastCalledWith('wash', 'standard');
-    fireEvent.click(buttons[1]!);
-    expect(onOpenPriceMenu).toHaveBeenLastCalledWith('wash', 'premium');
-  });
-
-  it('opens all five categories and the booking form together on the second page', () => {
-    const { container } = render(<CustomerPage bookingPage />);
-    for (const name of ['狗狗洗护', '猫咪洗护', '美容造型', '寄养住宿', '单选项目']) {
-      expect(screen.getByRole('button', { name })).toBeInTheDocument();
-    }
+describe('In-place two-layer 热门服务 and booking form on the first page', () => {
+  it('shows category-specific layer-1 prices and switches only inside 热门服务 with a back button', () => {
+    const { container } = render(<CustomerPage />);
     expect(container.querySelector('.service-category-grid + .popular-price-panel')).not.toBeNull();
     expect(container.querySelector('#booking-form form')).not.toBeNull();
-  });
+    expect(screen.getByText('80')).toBeInTheDocument();
+    expect(screen.getByText('98')).toBeInTheDocument();
 
-  it('honours the featured service selected before navigation', () => {
-    render(<CustomerPage bookingPage initialServiceType={ServiceType.STANDARD_WASH} />);
-    expect(serviceField()).toHaveValue('标准洗');
+    fireEvent.click(screen.getByRole('button', { name: '猫咪洗护' }));
+    expect(screen.getByText('68')).toBeInTheDocument();
+    expect(screen.getByText('88')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '美容造型' }));
+    expect(screen.getByText('120')).toBeInTheDocument();
+    expect(screen.getByText('180')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '寄养住宿' }));
+    expect(screen.getByText('/天 起')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '价目表' }));
+    expect(screen.getByRole('button', { name: '返回热门服务' })).toBeInTheDocument();
+    expect(container.querySelector('#booking-form form')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '返回热门服务' }));
+    expect(screen.getByText('/天 起')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '单选项目' }));
+    expect(screen.queryByRole('button', { name: '价目表' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '返回热门服务' })).not.toBeInTheDocument();
   });
 });
 
