@@ -62,7 +62,7 @@ async function cleanup() {
   await page.setViewport({ width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 });
   const jsErrors = [];
   page.on('pageerror', e => jsErrors.push(String(e.message)));
-  await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
+  await page.goto(BASE + '/booking', { waitUntil: 'networkidle2', timeout: 60000 });
   await sleep(2500);
 
   const setInput = async (labelText, value) => page.evaluate((lt, v) => {

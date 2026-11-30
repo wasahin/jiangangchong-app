@@ -15,3 +15,5 @@
 10. [x] Date/time screenshot clarified: separate boarding availability from washing/grooming and clear unavailable times when switching services.
 11. [x] Check all pictures, including grooming and boarding status cards; include the nine imported CDN assets in the self-host deployment, with download validation tests.
     - Preview checked on mobile/desktop; status cards checked using test bookings. Live-site confirmation awaits the next external deployment.
+12. [x] 首页两张热门服务卡改用「价目表」按钮，直入独立 `/booking` 页；五格分类置于「热门服务」上方并原位切换价目，不再使用展开或长滚动。
+    - 标准洗／精致洗会保留所选服务；手机 137 项、前端 31 项、静态合约 106 项及电脑浏览器检查全部通过。

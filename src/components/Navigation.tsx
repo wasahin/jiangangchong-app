@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { HouseIcon } from './HouseIcon';
 
 interface NavigationProps {
@@ -12,8 +13,9 @@ interface NavigationProps {
  */
 export function Navigation({ currentPage }: NavigationProps) {
   const navItems = [
-    { id: 'home', label: '首页', href: '/' }
-  ];
+    { id: 'home', label: '首页', to: '/' },
+    { id: 'booking', label: '价目预约', to: '/booking' },
+  ] as const;
 
   return (
     <nav className="sticky bottom-0 z-50 bg-brand-v3-cream border-t border-[#E6DCCB]">
@@ -21,9 +23,9 @@ export function Navigation({ currentPage }: NavigationProps) {
         {navItems.map(item => {
           const isActive = currentPage === item.id;
           return (
-            <a
+            <Link
               key={item.id}
-              href={item.href}
+              to={item.to}
               className={`
                 flex flex-col items-center py-3 px-6
                 transition-colors duration-200
@@ -42,7 +44,7 @@ export function Navigation({ currentPage }: NavigationProps) {
               {isActive && (
                 <div className="w-1 h-1 rounded-full bg-brand-v3-gold mt-1" />
               )}
-            </a>
+            </Link>
           );
         })}
       </div>

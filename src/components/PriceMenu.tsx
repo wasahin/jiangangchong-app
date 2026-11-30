@@ -9,8 +9,9 @@ import extrasCare from '@/assets/pricing/extras-care-crop.webp.asset.json';
 import boardingRest from '@/assets/pricing/boarding-rest-crop.webp.asset.json';
 
 export type PriceRow = { label: string; sub?: string; values: string[]; accent?: boolean };
+export type ServiceMenuId = 'wash' | 'cat' | 'grooming' | 'boarding' | 'extras';
 export type ServiceMenu = {
-  id: string; title: string; subtitle: string; labelHeader: string;
+  id: ServiceMenuId; title: string; subtitle: string; labelHeader: string;
   columns: string[]; rows: PriceRow[]; notes: string[]; action: 'book' | 'consult';
 };
 
@@ -38,15 +39,11 @@ function PriceTable({ menu, rows = menu.rows }: { menu: ServiceMenu; rows?: Pric
 }
 
 export function FeaturedPriceCards({
-  onBookStandard,
-  onBookPremium,
-  expanded,
-  onToggleMore,
+  onViewStandard,
+  onViewPremium,
 }: {
-  onBookStandard: () => void;
-  onBookPremium: () => void;
-  expanded: boolean;
-  onToggleMore: () => void;
+  onViewStandard: () => void;
+  onViewPremium: () => void;
 }) {
   const items = [
     {
@@ -56,7 +53,7 @@ export function FeaturedPriceCards({
       price: '80',
       photo: washStandard.url,
       recommended: false,
-      onBook: onBookStandard,
+      onView: onViewStandard,
     },
     {
       id: 'premium',
@@ -65,7 +62,7 @@ export function FeaturedPriceCards({
       price: '98',
       photo: washPremium.url,
       recommended: true,
-      onBook: onBookPremium,
+      onView: onViewPremium,
     },
   ];
 
@@ -73,15 +70,6 @@ export function FeaturedPriceCards({
     <div className="price-featured">
       <div className="price-featured-header">
         <h3 className="price-featured-heading">热门服务</h3>
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={onToggleMore}
-          className="price-featured-more"
-        >
-          {expanded ? '收起价目表' : '更多服务'}
-          <span aria-hidden="true">{expanded ? ' ▴' : ' ›'}</span>
-        </button>
       </div>
       <div className="price-featured-list">
         {items.map((item) => (
@@ -103,8 +91,8 @@ export function FeaturedPriceCards({
                   <span className="price-featured-num">{item.price}</span>
                   <span className="price-featured-unit">起</span>
                 </p>
-                <button type="button" onClick={item.onBook} className="price-featured-cta">
-                  去预约
+                <button type="button" onClick={item.onView} className="price-featured-cta">
+                  价目表
                 </button>
               </div>
             </div>

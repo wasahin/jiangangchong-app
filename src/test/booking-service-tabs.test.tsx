@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CustomerPage from '@/features/home';
+import { ServiceType } from '@/types/booking';
 
 vi.mock('@/hooks/useBookings', () => ({
   useBookings: () => ({
@@ -13,12 +14,13 @@ vi.mock('@/components/PriceMenu', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/components/PriceMenu')>();
   return { ...actual, PriceMenu: () => null };
 });
+vi.mock('@/components/Navigation', () => ({ Navigation: () => <nav /> }));
 
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class {
     observe() {} disconnect() {} unobserve() {}
   });
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => [] }));
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(async () => {
@@ -31,39 +33,50 @@ function serviceField() {
   return screen.getAllByRole('combobox')[0];
 }
 
-function openMorePrices() {
-  fireEvent.click(screen.getByRole('button', { name: /更多服务/ }));
-}
+describe('Homepage featured services open the separate price and booking page', () => {
+  it('uses price-sheet buttons and keeps categories, full prices and the form off the homepage', () => {
+    const onOpenPriceMenu = vi.fn();
+    const { container } = render(<CustomerPage onOpenPriceMenu={onOpenPriceMenu} />);
 
-describe('Two-layer price menu', () => {
-  it('shows 标准洗 80起 and 精致洗 98起 in the first layer and keeps remaining prices collapsed until toggled', () => {
-    render(<CustomerPage />);
-    expect(screen.getByRole('heading', { name: '标准洗' })).toBeInTheDocument();
-    expect(screen.getByText('日常洁净洗护，不含刷牙')).toBeInTheDocument();
-    expect(screen.getByText('80')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '精致洗' })).toBeInTheDocument();
-    expect(screen.getByText('星级全面护理采用韩国进口hyponic香波，配方更天然温和，防过敏。')).toBeInTheDocument();
-    expect(screen.getByText('98')).toBeInTheDocument();
+    const buttons = screen.getAllByRole('button', { name: '价目表' });
+    expect(buttons).toHaveLength(2);
     expect(screen.queryByRole('button', { name: '寄养住宿' })).not.toBeInTheDocument();
+    expect(container.querySelector('#booking-form')).toBeNull();
+    expect(screen.queryByRole('button', { name: /更多服务|收起价目表/ })).not.toBeInTheDocument();
 
-    openMorePrices();
-    expect(screen.getByRole('button', { name: '寄养住宿' })).toBeInTheDocument();
+    fireEvent.click(buttons[0]!);
+    expect(onOpenPriceMenu).toHaveBeenLastCalledWith('wash', 'standard');
+    fireEvent.click(buttons[1]!);
+    expect(onOpenPriceMenu).toHaveBeenLastCalledWith('wash', 'premium');
+  });
+
+  it('opens all five categories and the booking form together on the second page', () => {
+    const { container } = render(<CustomerPage bookingPage />);
+    for (const name of ['狗狗洗护', '猫咪洗护', '美容造型', '寄养住宿', '单选项目']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(container.querySelector('.service-category-grid + .popular-price-panel')).not.toBeNull();
+    expect(container.querySelector('#booking-form form')).not.toBeNull();
+  });
+
+  it('honours the featured service selected before navigation', () => {
+    render(<CustomerPage bookingPage initialServiceType={ServiceType.STANDARD_WASH} />);
+    expect(serviceField()).toHaveValue('标准洗');
   });
 });
 
-describe('Service tabs update the booking form without a reservation click', () => {
+describe('Service categories update the popular-service panel and booking form immediately', () => {
   it('selects boarding and reveals checkout and room fields immediately', () => {
-    render(<CustomerPage />);
-    openMorePrices();
+    render(<CustomerPage bookingPage />);
     fireEvent.click(screen.getByRole('button', { name: '寄养住宿' }));
     expect(serviceField()).toHaveValue('寄养');
     expect(screen.getByText('退房日期 *')).toBeInTheDocument();
     expect(screen.getByText('选择房间 *')).toBeInTheDocument();
+    expect(document.querySelector('.price-featured-current')?.textContent).toBe('寄养住宿');
   });
 
   it('selects grooming and hides boarding-only fields immediately', () => {
-    render(<CustomerPage />);
-    openMorePrices();
+    render(<CustomerPage bookingPage />);
     fireEvent.click(screen.getByRole('button', { name: '寄养住宿' }));
     fireEvent.click(screen.getByRole('button', { name: '美容造型' }));
     expect(serviceField()).toHaveValue('美容');
@@ -71,8 +84,7 @@ describe('Service tabs update the booking form without a reservation click', () 
   });
 
   it('selects cat washing and marks the cat service in notes', () => {
-    render(<CustomerPage />);
-    openMorePrices();
+    render(<CustomerPage bookingPage />);
     fireEvent.click(screen.getByRole('button', { name: '寄养住宿' }));
     fireEvent.click(screen.getByRole('button', { name: '猫咪洗护' }));
     expect(serviceField()).toHaveValue('精致洗');
@@ -80,8 +92,7 @@ describe('Service tabs update the booking form without a reservation click', () 
   });
 
   it('selects dog washing and removes the automatic cat note', () => {
-    render(<CustomerPage />);
-    openMorePrices();
+    render(<CustomerPage bookingPage />);
     fireEvent.click(screen.getByRole('button', { name: '猫咪洗护' }));
     fireEvent.click(screen.getByRole('button', { name: '狗狗洗护' }));
     expect(serviceField()).toHaveValue('精致洗');

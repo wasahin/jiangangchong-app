@@ -1,5 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import CustomerPage from "@/features/home";
+import type { ServiceMenuId } from "@/components/PriceMenu";
+
+function HomeRoute() {
+  const navigate = useNavigate();
+
+  const openPriceMenu = (menu: ServiceMenuId, service?: "standard" | "premium") => {
+    void navigate({ to: "/booking", search: service ? { menu, service } : { menu } });
+  };
+
+  return <CustomerPage onOpenPriceMenu={openPriceMenu} />;
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -12,5 +23,5 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "金刚宠专业宠物洗护、美容与寄养，在线预约并实时查看房态。" },
     ],
   }),
-  component: CustomerPage,
+  component: HomeRoute,
 });

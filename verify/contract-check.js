@@ -291,4 +291,14 @@ check('房态板拉公开房态 API（唔新增飞书字段）', staffSrc.includ
 check('房态板 5 间房名册一致', staffSrc.includes("'小房1'") && staffSrc.includes("'大房2'"));
 check('房态板有接受入住／办理退房动作', staffSrc.includes('接受入住') && staffSrc.includes('办理退房'));
 
+console.log('\n=== 13. 独立价目预约页 ===');
+const bookingRoute = exists('src/routes/booking.tsx') ? read('src/routes/booking.tsx') : '';
+const homeRoute = read('src/routes/index.tsx');
+const priceMenuSrc = read('src/components/PriceMenu.tsx');
+check('/booking 第二页存在并渲染同一套预约流程', bookingRoute.includes('createFileRoute("/booking")') && bookingRoute.includes('<CustomerPage') && bookingRoute.includes('bookingPage'));
+check('首页热门服务卡改为「价目表」并直接导航第二页', priceMenuSrc.includes('价目表') && !priceMenuSrc.includes('去预约') && homeRoute.includes('to: "/booking"'));
+check('唔再有更多服务／收起价目表展开机制', !now.includes('showMorePrices') && !priceMenuSrc.includes('更多服务') && !priceMenuSrc.includes('收起价目表'));
+check('五格分类置于热门服务格上方并原位切换', now.includes('service-category-grid') && now.includes('popular-price-panel') && now.includes('onClick={() => selectMenu(i)}'));
+check('完整价目及预约表只喺 bookingPage 显示', now.includes('{bookingPage && (') && now.includes('<PriceMenu menu={current} />'));
+
 done();

@@ -327,7 +327,19 @@ const PROMOS: Promo[] = [
   },
 ];
 
-export default function CustomerPage() {
+type CustomerPageProps = {
+  bookingPage?: boolean;
+  initialMenu?: number;
+  initialServiceType?: ServiceType;
+  onOpenPriceMenu?: (menu: ServiceMenu['id'], service?: 'standard' | 'premium') => void;
+};
+
+export default function CustomerPage({
+  bookingPage = false,
+  initialMenu = 0,
+  initialServiceType = ServiceType.PREMIUM_WASH,
+  onOpenPriceMenu,
+}: CustomerPageProps) {
   const {
     activeBookings,
     createBooking,
@@ -378,18 +390,17 @@ export default function CustomerPage() {
     ownerName: '',
     phone: '',
     petName: '',
-    serviceType: ServiceType.PREMIUM_WASH,
+    serviceType: initialServiceType,
     weightRange: WEIGHT_RANGES[0]?.label ?? '',
     bookingDate: '',
     bookingTime: '',
     vaccineDate: '',
     outsideGroomed: 'No',
     emotionStable: 'Yes',
-    notes: ''
+    notes: SERVICE_MENUS[initialMenu]?.id === 'cat' ? '猫咪洗护' : ''
   });
   
-  const [menu, setMenu] = useState(0);
-  const [showMorePrices, setShowMorePrices] = useState(false);
+  const [menu, setMenu] = useState(initialMenu);
   const [promoIndex, setPromoIndex] = useState(0);
   const [zoomPromo, setZoomPromo] = useState<string | null>(null);
   const promoStripRef = useRef<HTMLDivElement | null>(null);
@@ -758,14 +769,15 @@ export default function CustomerPage() {
           继续预约
         </Button>
         
-        <Navigation currentPage="home" />
-      </div>
+        <Navigation currentPage={bookingPage ? 'booking' : 'home'} />
+    </div>
     );
   }
 
   return (
-    <div className="max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-16 pr-14 lg:pr-32 py-6 space-y-6 relative">
-      {/* Magazine-style section TOC — fixed side rail, always visible */}
+    <div className={`max-w-lg lg:max-w-5xl mx-auto px-4 lg:px-16 py-6 space-y-6 relative ${bookingPage ? '' : 'pr-14 lg:pr-32'}`}>
+      {/* 首页保留章节导览；独立价目预约页唔再靠长滚动揾表单。 */}
+      {!bookingPage && (
       <div className="fixed right-2 lg:right-6 top-1/2 -translate-y-1/2 z-30">
         <MagazineNav
           orientation="vertical"
@@ -788,14 +800,16 @@ export default function CustomerPage() {
             {
               label: '预约',
               caption: 'BOOK',
-              onClick: handleScrollToForm,
-              active: activeSection === 'booking-form',
+              onClick: () => onOpenPriceMenu?.('wash'),
+              active: false,
             },
           ]}
         />
       </div>
+      )}
 
       {/* ── 門頭 + 宣傳卡（橫向自動輪播 + 頁數點） ── */}
+      {!bookingPage && (
       <section id="section-top" className="scroll-mt-20">
         <div className="mb-5">
           <div className="flex items-center gap-3 sm:gap-4">
@@ -852,11 +866,7 @@ export default function CustomerPage() {
               </button>
             <button
               type="button"
-              onClick={() => {
-                selectMenu(promo.menu);
-                setShowMorePrices(true);
-                document.getElementById('section-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
+              onClick={() => onOpenPriceMenu?.(SERVICE_MENUS[promo.menu]?.id ?? 'wash')}
               className="block w-full text-left"
             >
               {/* 文案區：標題 + 英文 tag 同一行，副句第二行；全部 nowrap/truncate，唔會斷行 */}
@@ -914,83 +924,93 @@ export default function CustomerPage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* ── 服務捷徑 + 價目表 ── */}
       <section id="section-status" className="scroll-mt-20">
-        <h2 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务与价目</h2>
-        <p className="font-mono text-xs sm:text-sm tracking-widest mb-4">SERVICES &amp; PRICES</p>
+        {bookingPage ? (
+          <>
+            <header className="mb-5">
+              <h1 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务价目与预约</h1>
+              <p className="font-mono text-xs sm:text-sm tracking-widest mt-1">SERVICES, PRICES &amp; BOOKING</p>
+            </header>
 
-        <FeaturedPriceCards
-          onBookStandard={() => selectService(ServiceType.STANDARD_WASH)}
-          onBookPremium={() => selectService(ServiceType.PREMIUM_WASH)}
-          expanded={showMorePrices}
-          onToggleMore={() => setShowMorePrices((prev) => !prev)}
-        />
+            {/* 五格分类固定喺热门服务上方，揿掣只换同一格入面嘅内容。 */}
+            <div className="service-category-grid" aria-label="服务分类">
+              {SERVICE_MENUS.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={menu === i}
+                  onClick={() => selectMenu(i)}
+                  className="service-category-button"
+                >
+                  {item.title}
+                </button>
+              ))}
+            </div>
 
-        {showMorePrices && (
-          <div className="mt-4">
-            {/* 5 个分页：4 个服务 + 1 个「单选项目」（手机上面单选项目独占一行） */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {SERVICE_MENUS.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={menu === i}
-              onClick={() => selectMenu(i)}
-              className={`min-h-12 rounded-xl px-2 py-2 text-[15px] font-semibold transition-colors ${
-                item.id === 'extras' ? 'col-span-2 sm:col-span-1' : ''
-              } ${menu === i ? 'bg-brand-v3-navy text-white shadow-neumo-pressed-sm' : 'bg-brand-v3-surface text-brand-v3-navy shadow-neumo-raised-sm'}`}
-            >
-              {item.title}
-            </button>
-          ))}
-        </div>
+            <div className="price-featured popular-price-panel">
+              <div className="price-featured-header">
+                <h2 className="price-featured-heading">热门服务</h2>
+                <span className="price-featured-current">{current.title}</span>
+              </div>
+              <div className="price-sheet">
+                <PriceMenu menu={current} />
 
-        <div className="price-sheet mt-3">
-          <PriceMenu menu={current} />
+                {current.id === 'boarding' && (
+                  <RoomBoard
+                    rooms={mergeRooms(boardLive)}
+                    failed={boardLoaded && boardLive === null}
+                    date={boardDate}
+                    onDateChange={setBoardDate}
+                  />
+                )}
 
-          {current.id === 'boarding' && (
-            <RoomBoard
-              rooms={mergeRooms(boardLive)}
-              failed={boardLoaded && boardLive === null}
-              date={boardDate}
-              onDateChange={setBoardDate}
+                <ul className="mt-4 space-y-1.5 text-[13px] sm:text-sm leading-relaxed text-gray-500">
+                  {current.notes.map((note) => (
+                    <li key={note}>· {note}</li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {current.id === 'wash' && (
+                    <>
+                      <Button variant="pink" onClick={() => selectService(ServiceType.STANDARD_WASH)}>预约此服务 · 标准洗</Button>
+                      <Button variant="pink" onClick={() => selectService(ServiceType.PREMIUM_WASH)}>预约此服务 · 精致洗</Button>
+                    </>
+                  )}
+                  {current.id === 'grooming' && (
+                    <Button variant="pink" onClick={() => selectService(ServiceType.GROOMING)}>预约此服务 · 美容</Button>
+                  )}
+                  {(current.id === 'cat' || current.id === 'boarding') && (
+                    current.id === 'cat' ? (
+                      <Button onClick={() => goToAvailableSlots(ServiceType.PREMIUM_WASH, '猫咪洗护')}>查看可约档期</Button>
+                    ) : (
+                      <Button onClick={() => goToAvailableSlots(ServiceType.BOARDING, '')}>查看可约档期</Button>
+                    )
+                  )}
+                  {current.id === 'extras' && (
+                    <Button onClick={() => goToAvailableSlots(null, '')}>查看可约档期</Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="font-display-italic text-[32px] sm:text-4xl leading-tight">服务与价目</h2>
+            <p className="font-mono text-xs sm:text-sm tracking-widest mb-4">SERVICES &amp; PRICES</p>
+            <FeaturedPriceCards
+              onViewStandard={() => onOpenPriceMenu?.('wash', 'standard')}
+              onViewPremium={() => onOpenPriceMenu?.('wash', 'premium')}
             />
-          )}
-
-          <ul className="mt-4 space-y-1.5 text-[13px] sm:text-sm leading-relaxed text-gray-500">
-            {current.notes.map((note) => (
-              <li key={note}>· {note}</li>
-            ))}
-          </ul>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {current.id === 'wash' && (
-              <>
-                <Button variant="pink" onClick={() => selectService(ServiceType.STANDARD_WASH)}>预约此服务 · 标准洗</Button>
-                <Button variant="pink" onClick={() => selectService(ServiceType.PREMIUM_WASH)}>预约此服务 · 精致洗</Button>
-              </>
-            )}
-            {current.id === 'grooming' && (
-              <Button variant="pink" onClick={() => selectService(ServiceType.GROOMING)}>预约此服务 · 美容</Button>
-            )}
-            {(current.id === 'cat' || current.id === 'boarding') && (
-              current.id === 'cat' ? (
-                <Button onClick={() => goToAvailableSlots(ServiceType.PREMIUM_WASH, '猫咪洗护')}>查看可约档期</Button>
-              ) : (
-                <Button onClick={() => goToAvailableSlots(ServiceType.BOARDING, '')}>查看可约档期</Button>
-              )
-            )}
-            {current.id === 'extras' && (
-              <Button onClick={() => goToAvailableSlots(null, '')}>查看可约档期</Button>
-            )}
-          </div>
-        </div>
-          </div>
+          </>
         )}
       </section>
 
-      {/* Public Status Dashboard - Current Services */}
+      {/* Public Status Dashboard - Current Services（只喺首页显示） */}
+      {!bookingPage && (
       <details id="section-active" className="scroll-mt-20">
         <summary className="cursor-pointer font-display-italic text-xl py-3">门店实况 · 查看详情</summary>
       {/* Live Store Status Board — Brand v2 functional colors */}
@@ -1162,8 +1182,10 @@ export default function CustomerPage() {
         </div>
       </NeumorphicCard>
       </details>
+      )}
       
-      {/* Booking Form — header merged from former Shop Info Card */}
+      {/* Booking Form — 独立第二页，唔再塞喺首页底部 */}
+      {bookingPage && (
       <div id="booking-form" className="scroll-mt-20">
         <NeumorphicCard
           customShadow="0 0 0 1px #E6DCCB"
@@ -1384,6 +1406,7 @@ export default function CustomerPage() {
           </form>
         </NeumorphicCard>
       </div>
+      )}
       
       <footer className="text-center py-6">
         <a 
@@ -1396,7 +1419,7 @@ export default function CustomerPage() {
         </a>
       </footer>
       
-      <Navigation currentPage="home" />
+      <Navigation currentPage={bookingPage ? 'booking' : 'home'} />
     </div>
   );
 }

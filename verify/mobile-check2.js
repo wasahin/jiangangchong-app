@@ -265,13 +265,48 @@ async function pickDate(page, labelText, value) {
   check('手掃之後頁數點跟住變', dotAfter === 1, `current=${dotAfter}`);
   await page.screenshot({ path: path.join(OUT, 'r2-03-swiped.png') });
 
-  console.log('--- C. 價目表排版 + 字級 ---');
+  console.log('--- B3. 热门服务「价目表」直接跳第二页 ---');
+  const homeLayers = await page.evaluate(() => ({
+    form: !!document.querySelector('#booking-form'),
+    categories: !!document.querySelector('.service-category-grid'),
+    oldToggles: document.body.innerText.includes('更多服务') || document.body.innerText.includes('收起价目表'),
+  }));
+  check('首页唔再放完整分类及预约表', !homeLayers.form && !homeLayers.categories && !homeLayers.oldToggles, JSON.stringify(homeLayers));
+  await page.evaluate(() => document.querySelectorAll('.price-featured-cta')[0]?.click());
+  await sleep(1200);
+  const standardPage = await page.evaluate(() => ({
+    path: location.pathname,
+    query: location.search,
+    top: window.scrollY,
+    service: document.querySelector('#booking-form select')?.value,
+    categories: document.querySelectorAll('.service-category-button').length,
+    panelAfterCategories: !!document.querySelector('.service-category-grid + .popular-price-panel'),
+    form: !!document.querySelector('#booking-form form'),
+  }));
+  check('标准洗价目表按钮直入 /booking 并回到页顶', standardPage.path === '/booking' && standardPage.query.includes('service=standard') && standardPage.top < 5, JSON.stringify(standardPage));
+  check('第二页保留标准洗选项、五格分类及预约表', standardPage.service === '标准洗' && standardPage.categories === 5 && standardPage.panelAfterCategories && standardPage.form, JSON.stringify(standardPage));
+  await page.screenshot({ path: path.join(OUT, 'r2-booking-standard.png') });
+
+  await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
+  await sleep(600);
+  await page.evaluate(() => document.querySelectorAll('.price-featured-cta')[1]?.click());
+  await sleep(1000);
+  const premiumPage = await page.evaluate(() => ({
+    path: location.pathname,
+    query: location.search,
+    service: document.querySelector('#booking-form select')?.value,
+  }));
+  check('精致洗价目表按钮直入第二页并保留精致洗', premiumPage.path === '/booking' && premiumPage.query.includes('service=premium') && premiumPage.service === '精致洗', JSON.stringify(premiumPage));
+
+  console.log('--- C. 獨立价目预约頁：分類 + 價目表排版 + 字級 ---');
+  await page.goto(BASE + '/booking', { waitUntil: 'networkidle2', timeout: 60000 });
+  await sleep(1200);
   const EXPECT = {
     '狗狗洗护': { must: ['¥80', '¥98', '35–40 KG', '¥220', '¥238', '加收¥10/只', '预约此服务 · 标准洗', '预约此服务 · 精致洗'], forbidden: ['¥68', '¥240', '¥80/天', '剪指甲', '药浴', 'SPA淋巴排毒'] },
     '猫咪洗护': { must: ['¥68', '¥88', '¥108', '¥128', '¥148', '¥168', '另行报价', '加收¥10/只', '查看可约档期'], forbidden: ['预约此服务', '¥80/天', '咨询档期', '复制微信'] },
     '美容造型': { must: ['¥120', '¥180', '¥210', '¥270', '10 KG以上', '¥240', '¥300', '特别造型', '另行报价', '预约此服务 · 美容'], forbidden: ['20 KG以上', 'SPA淋巴排毒', '开结'] },
     '寄养住宿': { must: ['小房', '大房', '¥80/天', '¥120/天', '加¥40/只', '查看可约档期', '房态', '空房可订', '寄养中'], forbidden: ['迷你房', '舒适房', '阳光房', '家庭房', '¥100/天', '¥160/天', '预约此服务', '咨询档期', '复制微信', '已占用'] },
-    '单选项目': { must: ['剪指甲', '刷牙', '剃脚底毛', '贵宾脚', '药浴', '局部去油', '全身美白（30斤内）', 'SPA淋巴排毒', '开结', '深层去毛', '¥20', '¥50', '¥100/小时', '¥20–100', '去预约洗护 / 造型'], forbidden: ['¥80/天', '¥120/天', '¥98', '房态'] },
+    '单选项目': { must: ['剪指甲', '刷牙', '剃脚底毛', '贵宾脚', '药浴', '局部去油', '全身美白（30斤内）', 'SPA淋巴排毒', '开结', '深层去毛', '¥20', '¥50', '¥100/小时', '¥20–100', '查看可约档期'], forbidden: ['¥80/天', '¥120/天', '¥98', '房态'] },
   };
   for (const [tab, exp] of Object.entries(EXPECT)) {
     await page.evaluate((t) => {
@@ -291,13 +326,9 @@ async function pickDate(page, labelText, value) {
 
     // 幾何：標籤欄唔可以窄到逐隻字斷行；價錢唔可以行入右邊側欄
     const geo = await page.evaluate(() => {
-      // 价目表行：inline style 有 minmax(0px, 1fr)，而且系价格表专属嘅 class（pb-2 标题行 / py-2.5 数据行）。
-      // 唔可以净係睇 minmax —— 房态板嘅房格 grid 都用 minmax，唔系价格行。
-      const headerRow = Array.from(document.querySelectorAll('div')).find(d =>
-        (d.getAttribute('style') || '').includes('minmax(') && (d.className || '').includes('pb-2'));
+      const headerRow = document.querySelector('.price-table-heading');
       if (!headerRow) return { error: '搵唔到價目表標題行' };
-      const dataRows = Array.from(headerRow.parentElement.children).filter(d =>
-        d !== headerRow && (d.getAttribute('style') || '').includes('minmax('));
+      const dataRows = Array.from(headerRow.parentElement.querySelectorAll('.price-table-row'));
       const labels = [], prices = [];
       dataRows.forEach(r => {
         const kids = Array.from(r.children);
@@ -307,7 +338,7 @@ async function pickDate(page, labelText, value) {
         labels.push({ w: label.getBoundingClientRect().width, h: label.getBoundingClientRect().height, lh, text: label.innerText.trim().slice(0, 12) });
         kids.slice(1).forEach(k => prices.push(k.getBoundingClientRect().right));
       });
-      const scope = headerRow.closest('div.p-5') || headerRow.parentElement.parentElement;
+      const scope = headerRow.closest('.price-sheet') || headerRow.parentElement.parentElement;
       const rail = document.querySelector('div.fixed.right-2') || document.querySelector('div.fixed');
       const railRect = rail ? rail.getBoundingClientRect() : null;
       const card = scope.querySelector('h3');
@@ -327,6 +358,7 @@ async function pickDate(page, labelText, value) {
         maxPriceRight: prices.length ? Math.max(...prices) : 0,
         railLeft: railRect ? railRect.left : null,
         titleFont: card ? parseFloat(getComputedStyle(card).fontSize) : 0,
+        noteCount: notes.length,
         noteFont: notes.length ? parseFloat(getComputedStyle(notes[0]).fontSize) : 0,
         priceFont, labelFont,
         headerFont: headerSpan ? parseFloat(getComputedStyle(headerSpan).fontSize) : 0,
@@ -346,7 +378,7 @@ async function pickDate(page, labelText, value) {
     check(`${tab} 價錢唔會行入右邊側欄`, !overlapsRail, `price right=${Math.round(geo.maxPriceRight)}, rail left=${Math.round(geo.railLeft || 0)}`);
     check(`${tab} 價目字級 >= 16px`, geo.priceFont >= 16, `${geo.priceFont}px`);
     check(`${tab} 標籤字級 >= 16px`, geo.labelFont >= 16, `${geo.labelFont}px`);
-    check(`${tab} 備註字級 >= 13px`, geo.noteFont >= 13, `${geo.noteFont}px`);
+    check(`${tab} 備註字級 >= 13px（無備註則略過）`, geo.noteCount === 0 || geo.noteFont >= 13, `${geo.noteCount} 則 / ${geo.noteFont}px`);
     check(`${tab} 菜單標題字級 >= 28px`, geo.titleFont >= 28, `${geo.titleFont}px`);
     await page.screenshot({ path: path.join(OUT, `r2-tab-${tab}.png`) });
   }
@@ -564,7 +596,7 @@ async function pickDate(page, labelText, value) {
     ];
     localStorage.setItem('jingangchong_h5_v2', JSON.stringify(seed));
   });
-  await page.reload({ waitUntil: 'networkidle2' });
+  await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
   await sleep(2500);
   await page.evaluate(() => {
     const d = document.querySelector('details#section-active');
