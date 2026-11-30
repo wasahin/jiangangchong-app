@@ -15,6 +15,9 @@ import { FeaturedPriceCards, PriceMenu, type ServiceMenu } from '@/components/Pr
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
 import { BookingDateOnlyPicker } from '@/components/BookingDateOnlyPicker';
 import { bookedTimeSlots } from '@/lib/booking-slots';
+import { ServiceHighlightCarousel } from '@/components/ServiceHighlightCarousel';
+import groomingMascot from '@/assets/grooming-mascot.webp.asset.json';
+import boardingMascot from '@/assets/boarding-mascot.png.asset.json';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -826,10 +829,21 @@ export default function CustomerPage({
               <p className="font-mono text-[11px] sm:text-xs tracking-widest text-gray-400 mt-2">MODERN PET CARE SOLUTIONS</p>
             </div>
           </div>
-          {/* 標語獨立一行：跟爪印並排嗰陣淨返 228px，會令最後個「气」跌落去第二行 */}
-          <p className="font-display-italic text-[18px] sm:text-xl leading-snug text-brand-v3-terracotta mt-3">
-            人和毛孩子，都在这儿松口气
-          </p>
+          <div className="brand-welcome">
+            <span className="brand-welcome-paw" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display-italic text-[18px] sm:text-xl leading-snug text-brand-v3-terracotta">
+                <span className="block sm:inline">人和毛孩子，</span><span className="block sm:inline">都在这儿松口气</span>
+              </p>
+              <p className="brand-welcome-bubble">欢迎来到，今天也要舒服自在。</p>
+            </div>
+            <img
+              src={boardingMascot.url}
+              alt="金刚宠蓝衬衫吉祥物欢迎顾客"
+              className="brand-welcome-mascot"
+              draggable={false}
+            />
+          </div>
         </div>
 
         <div
@@ -1031,6 +1045,8 @@ export default function CustomerPage({
         )}
       </section>
 
+      <ServiceHighlightCarousel />
+
       {/* Public Status Dashboard - Current Services（只喺首页显示） */}
       {!bookingPage && (
       <details id="section-active" className="scroll-mt-20">
@@ -1212,14 +1228,17 @@ export default function CustomerPage({
           customShadow="0 0 0 1px #E6DCCB"
           
         >
-          <div className="bg-brand-v3-warning/10 rounded-neumo-button p-3 mb-4 shadow-neumo-pressed-sm">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-v3-warning/25 text-brand-v3-warning rounded-neumo-pill text-xs font-medium">
-              <WarningGlyph size={12} />
-              预约需门店审核
-            </span>
-            <p className="text-xs text-brand-v3-warning/90 mt-2">
-              提交预约后需要门店审核确认，最终服务时间以门店确认为准。
-            </p>
+          <div className="booking-review-note">
+            <img src={groomingMascot.url} alt="" aria-hidden="true" className="booking-review-mascot" draggable={false} />
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-v3-warning/25 text-brand-v3-warning rounded-neumo-pill text-xs font-medium">
+                <WarningGlyph size={12} />
+                预约需门店审核
+              </span>
+              <p className="text-xs text-brand-v3-warning/90 mt-2">
+                提交预约后需要门店审核确认，最终服务时间以门店确认为准。
+              </p>
+            </div>
           </div>
 
           <div className="border-t border-dashed border-brand-v3-gold/25 mb-4" />

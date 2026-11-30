@@ -78,7 +78,7 @@ async function pickDate(page, labelText, value) {
   check('爪印放大到 >= 64px', head.markH >= 64, `${Math.round(head.markH)}px`);
   check('標題係 金刚宠', head.h1Text === '金刚宠', head.h1Text);
   check('標題字級 >= 40px', head.h1Font >= 40, `${head.h1Font}px`);
-  check('標語存在：人和毛孩子，都在这儿松口气', head.tagText === '人和毛孩子，都在这儿松口气', head.tagText);
+  check('標語存在：人和毛孩子，都在这儿松口气', head.tagText?.replace(/\s+/g, '') === '人和毛孩子，都在这儿松口气', head.tagText);
   check('標語字級 >= 18px', head.tagFont >= 18, `${head.tagFont}px`);
   check('宣傳卡喺首屏之內（頭 844px 見到）', head.promoTop !== null && head.promoTop < 844, `top=${Math.round(head.promoTop || 0)}`);
   await page.screenshot({ path: path.join(OUT, 'r2-01-masthead.png') });
@@ -265,7 +265,7 @@ async function pickDate(page, labelText, value) {
   check('手掃之後頁數點跟住變', dotAfter === 1, `current=${dotAfter}`);
   await page.screenshot({ path: path.join(OUT, 'r2-03-swiped.png') });
 
-  console.log('--- B3. 热门服务「价目表」直接跳第二页 ---');
+  console.log('--- B3. 热门服务原位两层切换，预约表一直保留 ---');
   const homeLayers = await page.evaluate(() => ({
     form: !!document.querySelector('#booking-form'),
     oldToggles: document.body.innerText.includes('更多服务') || document.body.innerText.includes('收起价目表'),
@@ -273,7 +273,7 @@ async function pickDate(page, labelText, value) {
     gridBeforeFeatured: !!document.querySelector('.service-category-grid + .price-featured'),
     heading: document.querySelector('.service-category-grid + .price-featured .price-featured-heading')?.textContent,
   }));
-  check('首页唔再放完整价目及预约表', !homeLayers.form && !homeLayers.oldToggles, JSON.stringify(homeLayers));
+  check('首页保留预约表，完整价目只在热门服务格内切换', homeLayers.form && !homeLayers.oldToggles, JSON.stringify(homeLayers));
   check('首页五格分类喺「热门服务」上方', homeLayers.categories === 5 && homeLayers.gridBeforeFeatured && homeLayers.heading === '热门服务', JSON.stringify(homeLayers));
   await page.evaluate(() => document.querySelectorAll('.price-featured-cta')[0]?.click());
   await sleep(1200);
@@ -281,13 +281,14 @@ async function pickDate(page, labelText, value) {
     path: location.pathname,
     query: location.search,
     top: window.scrollY,
-    service: document.querySelector('#booking-form select')?.value,
+    service: document.querySelector('#booking-form select[aria-label="服务类型"]')?.value,
     categories: document.querySelectorAll('.service-category-button').length,
     panelAfterCategories: !!document.querySelector('.service-category-grid + .popular-price-panel'),
     form: !!document.querySelector('#booking-form form'),
+    back: !!document.querySelector('.price-featured-back'),
   }));
-  check('标准洗价目表按钮直入 /booking 并回到页顶', standardPage.path === '/booking' && standardPage.query.includes('service=standard') && standardPage.top < 5, JSON.stringify(standardPage));
-  check('第二页保留标准洗选项、五格分类及预约表', standardPage.service === '标准洗' && standardPage.categories === 5 && standardPage.panelAfterCategories && standardPage.form, JSON.stringify(standardPage));
+  check('标准洗价目表按钮只切换热门服务第二层', standardPage.path === '/' && standardPage.back, JSON.stringify(standardPage));
+  check('切换后保留标准洗选项、五格分类及预约表', standardPage.service === '标准洗' && standardPage.categories === 5 && standardPage.panelAfterCategories && standardPage.form, JSON.stringify(standardPage));
   await page.screenshot({ path: path.join(OUT, 'r2-booking-standard.png') });
 
   await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
@@ -297,9 +298,10 @@ async function pickDate(page, labelText, value) {
   const premiumPage = await page.evaluate(() => ({
     path: location.pathname,
     query: location.search,
-    service: document.querySelector('#booking-form select')?.value,
+    service: document.querySelector('#booking-form select[aria-label="服务类型"]')?.value,
+    back: !!document.querySelector('.price-featured-back'),
   }));
-  check('精致洗价目表按钮直入第二页并保留精致洗', premiumPage.path === '/booking' && premiumPage.query.includes('service=premium') && premiumPage.service === '精致洗', JSON.stringify(premiumPage));
+  check('精致洗价目表原位切换并保留精致洗', premiumPage.path === '/' && premiumPage.back && premiumPage.service === '精致洗', JSON.stringify(premiumPage));
 
   await page.goto(BASE + '/', { waitUntil: 'networkidle2', timeout: 60000 });
   await sleep(600);
@@ -312,20 +314,43 @@ async function pickDate(page, labelText, value) {
   const categoryPage = await page.evaluate(() => ({
     path: location.pathname,
     query: location.search,
-    service: document.querySelector('#booking-form select')?.value,
+    service: document.querySelector('#booking-form select[aria-label="服务类型"]')?.value,
     current: document.querySelector('.price-featured-current')?.textContent,
     top: window.scrollY,
   }));
-  check('首页分类掣直入第二页并显示该格价目', categoryPage.path === '/booking' && categoryPage.query.includes('menu=boarding') && categoryPage.service === '寄养' && categoryPage.current === '寄养住宿' && categoryPage.top < 5, JSON.stringify(categoryPage));
+  check('首页分类掣原位切换热门服务及预约类型', categoryPage.path === '/' && categoryPage.service === '寄养' && categoryPage.current === '寄养住宿', JSON.stringify(categoryPage));
   await page.screenshot({ path: path.join(OUT, 'r2-home-category-boarding.png') });
+
+  console.log('--- B4. 热门服务下方精洗推介轮播 ---');
+  const highlight = await page.evaluate(() => {
+    const root = document.querySelector('.service-highlights');
+    const frame = root?.querySelector('.service-highlight-frame');
+    return {
+      found: !!root,
+      belowServices: root?.previousElementSibling?.id === 'section-status',
+      slides: root?.querySelectorAll('.service-highlight-image').length || 0,
+      loaded: Array.from(root?.querySelectorAll('.service-highlight-image') || []).every(i => i.naturalWidth > 0),
+      height: frame?.getBoundingClientRect().height || 0,
+      label: frame?.getAttribute('aria-label'),
+    };
+  });
+  check('精洗推介紧跟热门服务下方，有两张已加载图片', highlight.found && highlight.belowServices && highlight.slides === 2 && highlight.loaded, JSON.stringify(highlight));
+  check('精洗推介保持紧凑高度', highlight.height > 0 && highlight.height <= 220, `${highlight.height}px`);
+  await sleep(5300);
+  const highlightAfter = await page.$eval('.service-highlight-frame', el => el.getAttribute('aria-label'));
+  check('精洗推介五秒自动轮换', highlight.label !== highlightAfter, `${highlight.label} -> ${highlightAfter}`);
+  await page.click('.service-highlight-frame');
+  await sleep(400);
+  check('精洗推介可点击放大', await page.evaluate(() => !!document.querySelector('.service-highlight-lightbox img')?.naturalWidth));
+  await page.click('button[aria-label="关闭推介大图"]');
 
   console.log('--- C. 獨立价目预约頁：分類 + 價目表排版 + 字級 ---');
   await page.goto(BASE + '/booking', { waitUntil: 'networkidle2', timeout: 60000 });
   await sleep(1200);
   const EXPECT = {
-    '狗狗洗护': { must: ['¥80', '¥98', '35–40 KG', '¥220', '¥238', '加收¥10/只', '预约此服务 · 标准洗', '预约此服务 · 精致洗'], forbidden: ['¥68', '¥240', '¥80/天', '剪指甲', '药浴', 'SPA淋巴排毒'] },
+    '狗狗洗护': { must: ['¥80', '¥98', '35–40 KG', '¥220', '¥238', '加收¥10/只', '预约标准洗', '预约精致洗'], forbidden: ['¥68', '¥240', '¥80/天', '剪指甲', '药浴', 'SPA淋巴排毒'] },
     '猫咪洗护': { must: ['¥68', '¥88', '¥108', '¥128', '¥148', '¥168', '另行报价', '加收¥10/只', '查看可约档期'], forbidden: ['预约此服务', '¥80/天', '咨询档期', '复制微信'] },
-    '美容造型': { must: ['¥120', '¥180', '¥210', '¥270', '10 KG以上', '¥240', '¥300', '特别造型', '另行报价', '预约此服务 · 美容'], forbidden: ['20 KG以上', 'SPA淋巴排毒', '开结'] },
+    '美容造型': { must: ['¥120', '¥180', '¥210', '¥270', '10 KG以上', '¥240', '¥300', '特别造型', '另行报价', '预约美容'], forbidden: ['20 KG以上', 'SPA淋巴排毒', '开结'] },
     '寄养住宿': { must: ['小房', '大房', '¥80/天', '¥120/天', '加¥40/只', '查看可约档期', '房态', '空房可订', '寄养中'], forbidden: ['迷你房', '舒适房', '阳光房', '家庭房', '¥100/天', '¥160/天', '预约此服务', '咨询档期', '复制微信', '已占用'] },
     '单选项目': { must: ['剪指甲', '刷牙', '剃脚底毛', '贵宾脚', '药浴', '局部去油', '全身美白（30斤内）', 'SPA淋巴排毒', '开结', '深层去毛', '¥20', '¥50', '¥100/小时', '¥20–100', '查看可约档期'], forbidden: ['¥80/天', '¥120/天', '¥98', '房态'] },
   };
@@ -334,7 +359,11 @@ async function pickDate(page, labelText, value) {
       const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === t);
       if (b) b.click();
     }, tab);
-    await sleep(700);
+    await sleep(500);
+    if (tab !== '单选项目') {
+      await page.evaluate(() => document.querySelector('.price-featured-cta')?.click());
+      await sleep(300);
+    }
     // 只睇价目卡嗰个 section：宣傳卡嘅文案（例如「实时房态可查」）唔属于任何分页
     const text = await page.evaluate(() => {
       const s = document.querySelector('section#section-status');
@@ -420,6 +449,8 @@ async function pickDate(page, labelText, value) {
     if (b) b.click();
   });
   await sleep(600);
+  await page.evaluate(() => document.querySelector('.price-featured-cta')?.click());
+  await sleep(300);
   await page.evaluate(() => {
     const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === '查看可约档期');
     if (b) b.click();
@@ -452,8 +483,10 @@ async function pickDate(page, labelText, value) {
     if (b) b.click();
   });
   await sleep(500);
+  await page.evaluate(() => document.querySelector('.price-featured-cta')?.click());
+  await sleep(300);
   await page.evaluate(() => {
-    const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.includes('预约此服务 · 精致洗'));
+    const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.includes('预约精致洗'));
     if (b) b.click();
   });
   await sleep(1400);
@@ -478,7 +511,7 @@ async function pickDate(page, labelText, value) {
       hasError: !!(submit && submit.textContent.includes('提交预约')),
     };
   });
-  check('placeholder 齊全', JSON.stringify(formState.placeholders) === JSON.stringify(['请输入您的姓名', '请输入手机号码', '请输入宠物名字', '如有特殊需求请备注']), JSON.stringify(formState.placeholders));
+  check('placeholder 齊全', JSON.stringify([...formState.placeholders].sort()) === JSON.stringify(['请输入您的姓名', '请输入手机号码', '请输入宠物名字', '如有特殊需求请备注'].sort()), JSON.stringify(formState.placeholders));
   check('有日期欄', formState.hasDate);
   check('有時間欄', formState.hasTime);
   check('提交掣叫「提交预约」', formState.submitText === '提交预约', formState.submitText);
@@ -500,7 +533,9 @@ async function pickDate(page, labelText, value) {
     const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === '寄养住宿');
     if (b) b.click();
   });
-  await sleep(1000);
+  await sleep(600);
+  await page.evaluate(() => document.querySelector('.price-featured-cta')?.click());
+  await sleep(500);
   const board = await page.evaluate(() => {
     const wrap = document.querySelector('[data-room-board]');
     if (!wrap) return { found: false };

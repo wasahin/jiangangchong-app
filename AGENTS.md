@@ -47,3 +47,4 @@ use the editor.
 - Compute booking availability through the browser-safe booking-slots helper so service tabs, reservation buttons and date changes share the same scheduling rule.
 - Keep the complete price categories and booking form on `/booking`; the homepage shows the five category buttons above 热门服务 and its featured cards and promo captions navigate there with the selected category or service, so the homepage stays short.
 - Self-host deployments export imported asset pointers into their original paths in dist with scripts/export-assets.mjs; this preserves CDN-backed previews while making Pages pictures independent of Lovable's asset proxy and ignoring unused legacy pointers.
+- Keep compact campaign artwork in ServiceHighlightCarousel's HIGHLIGHTS array and use asset pointers, so future posters inherit the same rotation, controls and enlarged preview without layout edits.

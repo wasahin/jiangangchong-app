@@ -7,6 +7,8 @@ import groomingStandard from '@/assets/pricing/grooming-standard-crop.webp.asset
 import groomingPremium from '@/assets/pricing/grooming-premium-crop.webp.asset.json';
 import extrasCare from '@/assets/pricing/extras-care-crop.webp.asset.json';
 import boardingRest from '@/assets/pricing/boarding-rest-crop.webp.asset.json';
+import groomingMascot from '@/assets/grooming-mascot.webp.asset.json';
+import boardingMascot from '@/assets/boarding-mascot.png.asset.json';
 
 export type PriceRow = { label: string; sub?: string; values: string[]; accent?: boolean };
 export type ServiceMenuId = 'wash' | 'cat' | 'grooming' | 'boarding' | 'extras';
@@ -92,7 +94,16 @@ export function FeaturedPriceCards({
     <div className="price-featured popular-price-panel">
       <div className="price-featured-header">
         <h3 className="price-featured-heading">热门服务</h3>
-        <span className="price-featured-current">{group.label}</span>
+        <div className="price-featured-label">
+          <span className="price-featured-current">{group.label}</span>
+          <img
+            src={menuId === 'boarding' ? boardingMascot.url : groomingMascot.url}
+            alt=""
+            aria-hidden="true"
+            className="price-featured-mascot"
+            draggable={false}
+          />
+        </div>
       </div>
       <div className="price-featured-list">
         {group.items.map((item) => (

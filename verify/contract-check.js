@@ -266,7 +266,7 @@ for (const n of ['membership', 'care', 'wash-plan', 'boarding']) {
   check(`${n} 卡：卡面用裁切版`, block.includes(`cardImage: '/homepage-promo/${n}.webp'`));
 }
 check('PROMOS 有 4 张卡', (promosBlock.match(/id: '[a-z-]+',/g) || []).length === 4);
-check('冇 CDN 资产依赖（self-host 都唔会断图）', !/asset\.json/.test(now) && !/membershipPoster|groomingPoster|washPlanPoster/.test(now));
+check('顶部宣传卡唔依赖 CDN；导入图片由部署导出管线处理', !/asset\.json|membershipPoster|groomingPoster|washPlanPoster/.test(promosBlock) && exists('scripts/export-assets.mjs'));
 check('卡面用裁切版、lightbox 用完整版（唔会搞混）', now.includes('src={promo.cardImage ?? promo.image}') && now.includes('setZoomPromo(promo.image)'));
 
 console.log('\n=== 11. 顾客状态链接（§7.1） ===');
@@ -292,5 +292,12 @@ check('热门服务第一层按分类显示起步价并保留「价目表」按�
 check('五格分类置于热门服务格上方并原位切换', now.includes('service-category-grid') && now.includes('popular-price-panel') && now.includes('onClick={() => selectMenu(i)}'));
 check('第二层只切换热门服务内部并提供返回按钮，预约表一直留在第一页', now.includes('showFullPriceTable') && now.includes('price-featured-back') && !now.includes('{bookingPage && (\n      <div id="booking-form"'));
 check('时间选择默认只显示第一行，其余收起在更多时段按钮', read('src/components/BookingDateTimePicker.tsx').includes('更多时段'));
+
+console.log('\n=== 14. 品牌吉祥物与精洗推介轮播 ===');
+const highlightsSrc = read('src/components/ServiceHighlightCarousel.tsx');
+check('使用店主指定的两款 2D 吉祥物且保留原版 logo', now.includes('grooming-mascot.webp.asset.json') && now.includes('boarding-mascot.png.asset.json') && now.includes('/logo-jingangchong-mark.png'));
+check('热门服务下方有独立精洗推介轮播', now.includes('<ServiceHighlightCarousel />') && highlightsSrc.includes('ROTATION_MS = 5000'));
+check('轮播包含两张精洗原图并支持点击放大', highlightsSrc.includes('premium-wash-care.webp.asset.json') && highlightsSrc.includes('herbal-wash-care.webp.asset.json') && highlightsSrc.includes('setZoomImage(current.image)'));
+check('轮播支持减少动态效果偏好', highlightsSrc.includes('prefers-reduced-motion: reduce'));
 
 done();
