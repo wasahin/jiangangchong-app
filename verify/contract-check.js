@@ -121,6 +121,8 @@ check(
 check('寄养价目表 = 2 行（小房/大房）', /BOARDING_ROOMS\.map/.test(now) && !now.includes('迷你房') && !now.includes('家庭房'));
 check('房态板 5 间房（小房1-3、大房1-2）', /ROOM_CATALOGUE/.test(now) && /count: 3/.test(now) && /count: 2/.test(now));
 check('绿灯=空房、红灯=占用', /bg-brand-v3-success/.test(now) && /bg-brand-v3-error/.test(now));
+// 门店口径：房间状态只有「空房可订／寄养中」，唔准出现「状态未知」
+check('房间状态只有空房可订/寄养中', !/状态未知/.test(now) && /空房可订/.test(now) && /寄养中/.test(now));
 
 console.log('\n=== 5. handleSubmit / 時段規則函式未改 ===');
 const grabFn = (s, from, to) => {

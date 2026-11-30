@@ -24,8 +24,8 @@ type RoomInfo = {
   occupied: boolean;
 };
 
-/** 房态灯：'free' 空房可订 · 'busy' 已占用 · 'unknown' 暂时查唔到 */
-type RoomState = 'free' | 'busy' | 'unknown';
+/** 房态灯：'free' 空房可订 · 'busy' 寄养中（门店口径只有呢两个状态） */
+type RoomState = 'free' | 'busy';
 
 /**
  * 寄养房型：价目表同房态板共用一份资料，唔会两边走样。
@@ -53,7 +53,7 @@ const ROOM_GROUPS = BOARDING_ROOMS.map((group) => ({
   rooms: ROOM_CATALOGUE.filter((room) => room.type === group.label),
 }));
 
-/** 把接口返回嘅占用情况套到房名册上面；live = null 就当暂时查唔到 */
+/** 把接口返回嘅占用情况套到房名册上面；live = null 就全部当空房可订 */
 function mergeRooms(live: RoomInfo[] | null): RoomInfo[] {
   return ROOM_CATALOGUE.map((room) => ({
     ...room,
@@ -63,17 +63,15 @@ function mergeRooms(live: RoomInfo[] | null): RoomInfo[] {
 
 /** 房态灯：绿色空房、红色占用、灰色查唔到 */
 function RoomLight({ state }: { state: RoomState }) {
-  const color =
-    state === 'busy' ? 'bg-brand-v3-error' : state === 'free' ? 'bg-brand-v3-success' : 'bg-gray-300';
+  const color = state === 'busy' ? 'bg-brand-v3-error' : 'bg-brand-v3-success';
   return <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${color}`} />;
 }
 
 /** 一间房嘅状态卡 */
 function RoomTile({ room, state }: { room: Omit<RoomInfo, 'occupied'>; state: RoomState }) {
   // 用词跟门店口径：空房可订 / 寄养中（唔讲「已占用」，顾客睇唔出係咩服务）
-  const label = state === 'busy' ? '寄养中' : state === 'free' ? '空房可订' : '状态未知';
-  const color =
-    state === 'busy' ? 'text-brand-v3-error' : state === 'free' ? 'text-brand-v3-success' : 'text-gray-400';
+  const label = state === 'busy' ? '寄养中' : '空房可订';
+  const color = state === 'busy' ? 'text-brand-v3-error' : 'text-brand-v3-success';
   return (
     <div
       data-room={room.name}
@@ -97,13 +95,11 @@ function RoomTile({ room, state }: { room: Omit<RoomInfo, 'occupied'>; state: Ro
  */
 function RoomBoard({
   rooms,
-  unknown,
   failed,
   date,
   onDateChange,
 }: {
   rooms: RoomInfo[];
-  unknown: boolean;
   failed: boolean;
   date: string;
   onDateChange: (value: string) => void;
@@ -146,7 +142,7 @@ function RoomBoard({
           >
             {group.rooms.map((room) => {
               const live = rooms.find((r) => r.name === room.name);
-              const state: RoomState = unknown ? 'unknown' : live?.occupied ? 'busy' : 'free';
+              const state: RoomState = live?.occupied ? 'busy' : 'free';
               return <RoomTile key={room.name} room={room} state={state} />;
             })}
           </div>
@@ -474,7 +470,6 @@ export default function CustomerPage() {
 
   // 预约表可拣嘅房间：占用了嘅会 disabled
   const formRoomOptions = mergeRooms(formLive);
-  const formRoomUnknown = formLive === null;
 
   // 自动揀一间空房（客人可以自己改）
   useEffect(() => {
@@ -927,7 +922,6 @@ export default function CustomerPage() {
           {current.id === 'boarding' && (
             <RoomBoard
               rooms={mergeRooms(boardLive)}
-              unknown={boardLive === null}
               failed={boardLoaded && boardLive === null}
               date={boardDate}
               onDateChange={setBoardDate}
@@ -1260,7 +1254,7 @@ export default function CustomerPage() {
                     <option value="">请选择房间</option>
                     {formRoomOptions.map((room) => (
                       <option key={room.name} value={room.name} disabled={room.occupied}>
-                        {room.name} · {room.price} · {room.occupied ? '寄养中' : formRoomUnknown ? '状态未知' : '空房可订'}
+                        {room.name} · {room.price} · {room.occupied ? '寄养中' : '空房可订'}
                       </option>
                     ))}
                   </select>
