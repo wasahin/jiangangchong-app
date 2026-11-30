@@ -660,6 +660,27 @@ export default function CustomerPage() {
     document.getElementById('booking-form')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const selectMenu = (index: number) => {
+    setMenu(index);
+    const selected = SERVICE_MENUS[index];
+    if (!selected || selected.id === 'extras') return;
+    setFormData(previous => ({
+      ...previous,
+      serviceType: selected.id === 'boarding'
+        ? ServiceType.BOARDING
+        : selected.id === 'grooming'
+          ? ServiceType.GROOMING
+          : previous.serviceType === ServiceType.STANDARD_WASH
+            ? ServiceType.STANDARD_WASH
+            : ServiceType.PREMIUM_WASH,
+      notes: selected.id === 'cat'
+        ? previous.notes.includes('猫咪洗护')
+          ? previous.notes
+          : ['猫咪洗护', previous.notes].filter(Boolean).join('\n')
+        : previous.notes.replace(/^猫咪洗护(?:\n|$)/, ''),
+    }));
+  };
+
   const selectService = (serviceType: ServiceType) => {
     setFormData(previous => ({ ...previous, serviceType }));
     handleScrollToForm();
@@ -833,7 +854,7 @@ export default function CustomerPage() {
             <button
               type="button"
               onClick={() => {
-                setMenu(promo.menu);
+                selectMenu(promo.menu);
                 document.getElementById('section-status')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
               className="block w-full text-left"
@@ -906,7 +927,7 @@ export default function CustomerPage() {
               key={item.id}
               type="button"
               aria-pressed={menu === i}
-              onClick={() => setMenu(i)}
+              onClick={() => selectMenu(i)}
               className={`min-h-12 rounded-xl px-2 py-2 text-[15px] font-semibold transition-colors ${
                 item.id === 'extras' ? 'col-span-2 sm:col-span-1' : ''
               } ${menu === i ? 'bg-brand-v3-navy text-white shadow-neumo-pressed-sm' : 'bg-brand-v3-surface text-brand-v3-navy shadow-neumo-raised-sm'}`}
