@@ -14,6 +14,7 @@ import { WEIGHT_RANGES } from '@/lib/constants';
 import { PriceMenu, type ServiceMenu } from '@/components/PriceMenu';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
 import { BookingDateOnlyPicker } from '@/components/BookingDateOnlyPicker';
+import { bookedTimeSlots } from '@/lib/booking-slots';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -569,16 +570,7 @@ export default function CustomerPage() {
   };
   
   const getBookedTimeSlots = (date: string) => {
-    const slots = new Set<string>();
-    allBookings.forEach(booking => {
-      if (booking.bookingDateTime && booking.bookingDateTime.startsWith(date)) {
-        const time = booking.bookingDateTime.split(' ')[1];
-        if (time) {
-          slots.add(time);
-        }
-      }
-    });
-    return slots;
+    return bookedTimeSlots(allBookings, date, formData.serviceType);
   };
 
   const generateTimeOptions = () => {
@@ -593,6 +585,12 @@ export default function CustomerPage() {
   };
 
   const bookedSlots = formData.bookingDate ? getBookedTimeSlots(formData.bookingDate) : new Set<string>();
+
+  useEffect(() => {
+    if (formData.bookingTime && bookedSlots.has(formData.bookingTime)) {
+      setFormData(previous => ({ ...previous, bookingTime: '' }));
+    }
+  }, [bookedSlots, formData.bookingTime]);
 
   /**
    * 寄养嘅房号 + 退房日期（写喺备注）。

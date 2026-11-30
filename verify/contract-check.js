@@ -131,7 +131,6 @@ const grabFn = (s, from, to) => {
   return i >= 0 && j > i ? s.slice(i, j) : '';
 };
 for (const [from, to, label] of [
-  ['  const getBookedTimeSlots =', '\n\n', 'getBookedTimeSlots'],
   ['  const generateTimeOptions =', '\n\n', 'generateTimeOptions'],
 ]) {
   const base = baseline(label + '.txt');
@@ -141,6 +140,9 @@ for (const [from, to, label] of [
     check(`${label} 函式未改動`, grabFn(now, from, to) === base, `${base.length} -> ${grabFn(now, from, to).length} bytes`);
   }
 }
+// Owner-approved: boarding and washing/grooming availability are independent.
+check('时段按当前服务类别分开计算', /bookedTimeSlots\(allBookings, date, formData\.serviceType\)/.test(now));
+check('寄养与洗护美容唔互相占时段', read('src/lib/booking-slots.ts').includes('(booking.serviceType === ServiceType.BOARDING) !== (serviceType === ServiceType.BOARDING)'));
 // handleSubmit 2026-11-27 获准改：寄养房号要随预约一齐写入备注
 // （飞书表冇新字段，备注係唯一自由文字通道）。其余行为逐项检查。
 const hs = grabFn(now, '  const handleSubmit = async', '  const handleReset = () => {');

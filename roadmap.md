@@ -12,4 +12,4 @@
 7. [x] 寄养日记状态卡（客户版用金刚宠 Brand v3 + 2D 角色，员工端快捷发状态与备注，只读无点赞评论）
 8. [x] 退房日期改用同一套五日日期条 + 日历（无时段格），早过入住日嘅一日拣唔到
 9. [x] Service tabs immediately update the booking form without pressing the reservation button.
-10. [ ] Date/time screenshot: awaiting clarification of the requested change.
+10. [x] Date/time screenshot clarified: separate boarding availability from washing/grooming and clear unavailable times when switching services.
