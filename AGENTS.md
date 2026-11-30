@@ -45,3 +45,4 @@ use the editor.
 - Keep price-sheet presentation in PriceMenu and menu content in the home menu array; source-photo crops use asset pointers so price edits do not require layout edits.
 - Keep booking date presentation in the shared BookingDateStrip (used by BookingDateTimePicker for 预约时间 and BookingDateOnlyPicker for 退房日期, which must stay time-free), with slot generation and availability passed from the home form, so visual changes preserve existing scheduling rules.
 - Compute booking availability through the browser-safe booking-slots helper so service tabs, reservation buttons and date changes share the same scheduling rule.
+- Self-host deployments export imported asset pointers into their original paths in dist with scripts/export-assets.mjs; this preserves CDN-backed previews while making Pages pictures independent of Lovable's asset proxy and ignoring unused legacy pointers.

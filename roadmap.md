@@ -13,3 +13,5 @@
 8. [x] 退房日期改用同一套五日日期条 + 日历（无时段格），早过入住日嘅一日拣唔到
 9. [x] Service tabs immediately update the booking form without pressing the reservation button.
 10. [x] Date/time screenshot clarified: separate boarding availability from washing/grooming and clear unavailable times when switching services.
+11. [x] Check all pictures, including grooming and boarding status cards; include the nine imported CDN assets in the self-host deployment, with download validation tests.
+    - Preview checked on mobile/desktop; status cards checked using test bookings. Live-site confirmation awaits the next external deployment.
