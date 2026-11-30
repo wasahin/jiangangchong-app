@@ -996,12 +996,12 @@ export default function CustomerPage({
               <div className="mt-4 flex flex-wrap gap-2">
                 {current.id === 'wash' && (
                   <>
-                    <Button variant="pink" onClick={() => selectService(ServiceType.STANDARD_WASH)}>预约此服务 · 标准洗</Button>
-                    <Button variant="pink" onClick={() => selectService(ServiceType.PREMIUM_WASH)}>预约此服务 · 精致洗</Button>
+                    <Button variant="pink" size="small" className="flex-1" onClick={() => selectService(ServiceType.STANDARD_WASH)}>预约标准洗</Button>
+                    <Button variant="pink" size="small" className="flex-1" onClick={() => selectService(ServiceType.PREMIUM_WASH)}>预约精致洗</Button>
                   </>
                 )}
                 {current.id === 'grooming' && (
-                  <Button variant="pink" onClick={() => selectService(ServiceType.GROOMING)}>预约此服务 · 美容</Button>
+                  <Button variant="pink" size="small" className="flex-1" onClick={() => selectService(ServiceType.GROOMING)}>预约美容</Button>
                 )}
                 {(current.id === 'cat' || current.id === 'boarding') && (
                   current.id === 'cat' ? (
