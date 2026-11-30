@@ -99,9 +99,18 @@ const roomBlock = (() => {
 })();
 check('房间/退房日期区块存在', roomBlock.length > 0);
 check('有「选择房间」下拉', /选择房间/.test(roomBlock) && /<select/.test(roomBlock));
-check('有「退房日期」日期栏', /退房日期/.test(roomBlock) && /type="date"/.test(roomBlock));
-check('退房日期係必填', /type="date"\s+required/.test(roomBlock));
-check('退房日期有 min（唔可以早过入住日）', /min=\{minCheckOutDate\}/.test(roomBlock));
+// 退房日期改用同「预约时间」一样嘅五日日期条（无时段格）
+const DATE_ONLY_FILE = 'src/components/BookingDateOnlyPicker.tsx';
+const DATE_STRIP_FILE = 'src/components/BookingDateStrip.tsx';
+const dateOnly = exists(DATE_ONLY_FILE) ? read(DATE_ONLY_FILE) : '';
+const dateStrip = exists(DATE_STRIP_FILE) ? read(DATE_STRIP_FILE) : '';
+const timePicker = read('src/components/BookingDateTimePicker.tsx');
+check('有「退房日期」日期栏（日期条版）', /退房日期/.test(roomBlock) && /<BookingDateOnlyPicker/.test(roomBlock));
+check('退房日期係必填', /required/.test(dateOnly));
+check('退房日期有 min（唔可以早过入住日）', /minDate=\{minCheckOutDate\}/.test(roomBlock));
+check('退房日期冇时段选择', !/booking-time-grid/.test(dateOnly) && !/booking-time-option/.test(dateOnly));
+check('预约与退房共用同一套日期条', /<BookingDateStrip/.test(dateOnly) && /<BookingDateStrip/.test(timePicker));
+check('日期条早过 min 嘅一日拣唔到', /disabled=\{blocked\}/.test(dateStrip) && /tooEarly/.test(dateStrip));
 check('房间下拉用 5 间房名册', /formRoomOptions\.map/.test(roomBlock));
 check('只喺寄养时显示', /formData\.serviceType === ServiceType\.BOARDING/.test(roomBlock));
 check(

@@ -94,13 +94,54 @@ async function cleanup() {
     return true;
   }, labelText, optText);
 
+  // 日期条：拣指定嗰一日；而家睇唔到就翻去嗰一窗
+  const pickDate = async (labelText, value) => {
+    for (let i = 0; i < 12; i++) {
+      const state = await page.evaluate((lt, v) => {
+        const form = document.getElementById('booking-form');
+        const btn = form.querySelector(`button[aria-label="${lt} ${v}"]`);
+        if (btn) {
+          if (btn.disabled) return 'disabled';
+          btn.click();
+          return 'clicked';
+        }
+        const strip = form.querySelector(`.booking-date-strip[aria-label="${lt}"]`);
+        const nav = strip?.closest('.booking-date-navigation');
+        if (!nav) return 'missing';
+        const first = strip.querySelector('button')?.getAttribute('aria-label')?.split(' ').pop();
+        const wantLater = !first || v > first;
+        const arrow = Array.from(nav.querySelectorAll('button')).find(
+          (b) => b.getAttribute('aria-label') === (wantLater ? '后五天' : '前五天'),
+        );
+        if (arrow && !arrow.disabled) {
+          arrow.click();
+          return 'paged';
+        }
+        return 'missing';
+      }, labelText, value);
+      if (state === 'clicked') return true;
+      if (state !== 'paged') return false;
+      await sleep(250);
+    }
+    return false;
+  };
+
+  // 时段格：拣指定嗰个钟
+  const pickTime = async (slot) => page.evaluate((s) => {
+    const form = document.getElementById('booking-form');
+    const btn = Array.from(form.querySelectorAll('.booking-time-option')).find((b) => b.textContent.trim() === s);
+    if (!btn || btn.disabled) return false;
+    btn.click();
+    return true;
+  }, slot);
+
   check('填入主人姓名', await setInput('主人姓名', '__ROOM_E2E_OWNER__'));
   check('填入宠物名字', await setInput('宠物名字', PET));
   check('选服务类型 = 寄养', await setSelect('服务类型', '寄养'));
   await sleep(900);
-  check('填入预约日期', await setInput('预约日期', CHECKIN));
+  check('填入预约日期', await pickDate('预约日期', CHECKIN));
   await sleep(600);
-  check('填入预约时间', await setSelect('预约时间', '10:00'));
+  check('填入预约时间', await pickTime('10:00'));
   await sleep(600);
 
   const roomPick = await page.evaluate(() => {
@@ -114,7 +155,7 @@ async function cleanup() {
     return { ok: true, value: sel.value, options: Array.from(sel.options).map(o => `${o.text}${o.disabled ? '(x)' : ''}`) };
   });
   check('选定房间 = 小房2', roomPick.ok && roomPick.value === '小房2', JSON.stringify(roomPick));
-  check('填入退房日期', await setInput('退房日期', CHECKOUT));
+  check('填入退房日期', await pickDate('退房日期', CHECKOUT));
   await sleep(600);
 
   const beforeSubmit = await page.evaluate(() => {

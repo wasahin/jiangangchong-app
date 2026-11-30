@@ -11,6 +11,38 @@ let pass = 0, fail = 0;
 const check = (label, cond, extra = '') => { cond ? pass++ : fail++; console.log(`  ${cond ? 'PASS' : 'FAIL'}  ${label}${extra ? '  -> ' + extra : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// 日期条：拣指定嗰一日；而家睇唔到就翻去嗰一窗
+async function pickDate(page, labelText, value) {
+  for (let i = 0; i < 12; i++) {
+    const state = await page.evaluate((lt, v) => {
+      const form = document.getElementById('booking-form');
+      const btn = form.querySelector(`button[aria-label="${lt} ${v}"]`);
+      if (btn) {
+        if (btn.disabled) return 'disabled';
+        btn.click();
+        return 'clicked';
+      }
+      const strip = form.querySelector(`.booking-date-strip[aria-label="${lt}"]`);
+      const nav = strip?.closest('.booking-date-navigation');
+      if (!nav) return 'missing';
+      const first = strip.querySelector('button')?.getAttribute('aria-label')?.split(' ').pop();
+      const wantLater = !first || v > first;
+      const arrow = Array.from(nav.querySelectorAll('button')).find(
+        (b) => b.getAttribute('aria-label') === (wantLater ? '后五天' : '前五天'),
+      );
+      if (arrow && !arrow.disabled) {
+        arrow.click();
+        return 'paged';
+      }
+      return 'missing';
+    }, labelText, value);
+    if (state === 'clicked') return true;
+    if (state !== 'paged') return false;
+    await sleep(250);
+  }
+  return false;
+}
+
 (async () => {
   const browser = await puppeteer.launch(
     launchOptions({ defaultViewport: { width: 390, height: 844, isMobile: true } }),
@@ -341,20 +373,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   await sleep(1600);
   const slots = await page.evaluate(() => {
-    const date = document.querySelector('#booking-form input[type="date"]');
+    const date = document.querySelector('#booking-form .booking-date-strip');
     const notes = document.querySelector('#booking-form textarea');
-    const timeSel = Array.from(document.querySelectorAll('#booking-form select')).find(s =>
-      Array.from(s.options).some(o => o.text.includes('选择时间')));
+    const timeGrid = document.querySelector('#booking-form .booking-time-grid');
     const serviceSel = Array.from(document.querySelectorAll('#booking-form select')).find(s =>
       Array.from(s.options).some(o => o.text === '寄养'));
     return {
       dateVisible: date ? Math.abs(date.getBoundingClientRect().top) < 420 : false,
-      dateValue: date ? date.value : null,
+      dateValue: date ? (date.querySelector('button[aria-pressed="true"]')?.getAttribute('aria-label') || null) : null,
       notes: notes ? notes.value : null,
       serviceType: serviceSel ? serviceSel.value : null,
       serviceOptions: serviceSel ? Array.from(serviceSel.options).map(o => o.text) : [],
-      timeOptions: timeSel ? timeSel.options.length : 0,
-      hasTimeSelect: !!timeSel,
+      timeOptions: timeGrid ? timeGrid.querySelectorAll('button').length : 0,
+      hasTimeSelect: !!timeGrid,
     };
   });
   check('撳「查看可约档期」跳到日期欄', slots.dateVisible, JSON.stringify(slots));
@@ -388,8 +419,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const submit = Array.from(form.querySelectorAll('button')).find(b => b.textContent.includes('提交预约'));
     return {
       placeholders,
-      hasDate: !!form.querySelector('input[type="date"]'),
-      hasTime: Array.from(form.querySelectorAll('select')).some(s => Array.from(s.options).some(o => o.text.includes('选择时间'))),
+      hasDate: !!form.querySelector('.booking-date-strip'),
+      hasTime: !!form.querySelector('.booking-time-grid'),
       submitText: submit ? submit.textContent.trim() : null,
       hasError: !!(submit && submit.textContent.includes('提交预约')),
     };
@@ -463,65 +494,50 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const labels = Array.from(form.querySelectorAll('label')).map(l => l.innerText.trim());
     const roomSel = Array.from(form.querySelectorAll('select')).find(s =>
       Array.from(s.options).some(o => o.text.includes('请选择房间')));
-    const dateInputs = Array.from(form.querySelectorAll('input[type="date"]'));
-    const checkOut = dateInputs.find(i => {
-      const lab = i.closest('div')?.querySelector('label');
-      return lab && lab.innerText.includes('退房日期');
-    });
-    const bookDate = dateInputs.find(i => {
-      const lab = i.closest('div')?.querySelector('label');
-      return lab && lab.innerText.includes('预约日期');
-    });
+    const strip = (name) => form.querySelector(`.booking-date-strip[aria-label="${name}"]`);
+    const firstOpen = (name) => {
+      const s = strip(name);
+      const btn = s ? Array.from(s.querySelectorAll('button')).find(b => !b.disabled) : null;
+      return btn ? btn.getAttribute('aria-label').split(' ').pop() : null;
+    };
     return {
       labels,
       hasRoomLabel: labels.some(l => l.includes('选择房间')),
-      hasCheckOutLabel: labels.some(l => l.includes('退房日期')),
+      hasCheckOutLabel: !!strip('退房日期'),
       roomOptions: roomSel ? Array.from(roomSel.options).map(o => o.text) : null,
-      checkOutRequired: checkOut ? checkOut.required : null,
-      checkOutMin: checkOut ? checkOut.min : null,
-      bookDateValue: bookDate ? bookDate.value : null,
-      checkOutValue: checkOut ? checkOut.value : null,
+      checkOutRequired: !!form.querySelector('input[aria-label="退房日期"][required]'),
+      checkOutFirst: firstOpen('退房日期'),
+      checkOutHasTimeGrid: !!form.querySelector('.booking-date-time[aria-label="退房日期"] .booking-time-grid'),
     };
   });
   check('表單有「选择房间」栏', roomForm.hasRoomLabel, JSON.stringify(roomForm.labels));
   check('表單有「退房日期」栏', roomForm.hasCheckOutLabel);
   check('房间下拉有 5 间房 + 一个空提示', roomForm.roomOptions && roomForm.roomOptions.length === 6, roomForm.roomOptions && roomForm.roomOptions.join(' | '));
   check('退房日期係必填', roomForm.checkOutRequired === true, `required=${roomForm.checkOutRequired}`);
-  check('退房日期有 min 限制', typeof roomForm.checkOutMin === 'string' && roomForm.checkOutMin.length === 10, `min=${roomForm.checkOutMin}`);
+  check('退房日期冇时段格', roomForm.checkOutHasTimeGrid === false, JSON.stringify(roomForm.checkOutHasTimeGrid));
+  check('退房日期有最早可拣日', typeof roomForm.checkOutFirst === 'string' && roomForm.checkOutFirst.length === 10, `first=${roomForm.checkOutFirst}`);
   await page.screenshot({ path: path.join(OUT, 'r3-02-room-form.png') });
 
   // 填入住日期 → 房态板同步 + 房间下拉出现占用状态
-  await page.evaluate(() => {
-    const dateInputs = Array.from(document.querySelectorAll('#booking-form input[type="date"]'));
-    const bookDate = dateInputs.find(i => {
-      const lab = i.closest('div')?.querySelector('label');
-      return lab && lab.innerText.includes('预约日期');
-    });
-    if (!bookDate) return;
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-    setter.call(bookDate, '2026-12-01');
-    bookDate.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await pickDate(page, '预约日期', '2026-12-01');
   await sleep(2800);
   const afterDate = await page.evaluate(() => {
     const wrap = document.querySelector('[data-room-board]');
     const boardDate = wrap?.querySelector('input[type="date"]');
     const roomSel = Array.from(document.querySelectorAll('#booking-form select')).find(s =>
       Array.from(s.options).some(o => o.text.includes('请选择房间')));
-    const checkOut = Array.from(document.querySelectorAll('#booking-form input[type="date"]')).find(i => {
-      const lab = i.closest('div')?.querySelector('label');
-      return lab && lab.innerText.includes('退房日期');
-    });
+    const strip = document.querySelector('#booking-form .booking-date-strip[aria-label="退房日期"]');
+    const firstOpen = strip ? Array.from(strip.querySelectorAll('button')).find(b => !b.disabled) : null;
     return {
       boardDate: boardDate ? boardDate.value : null,
       selectedRoom: roomSel ? roomSel.value : null,
       roomOptions: roomSel ? Array.from(roomSel.options).map(o => ({ t: o.text, d: o.disabled })) : null,
-      checkOutMin: checkOut ? checkOut.min : null,
+      checkOutFirst: firstOpen ? firstOpen.getAttribute('aria-label').split(' ').pop() : null,
     };
   });
   check('房态板跟住表单日期走', afterDate.boardDate === '2026-12-01', `board=${afterDate.boardDate}`);
   check('自动揀咗一间空房', !!afterDate.selectedRoom, `room=${afterDate.selectedRoom}`);
-  check('退房日期 min = 入住日期 + 1 日', afterDate.checkOutMin === '2026-12-02', `min=${afterDate.checkOutMin}`);
+  check('退房日期最早可拣 = 入住日期 + 1 日', afterDate.checkOutFirst === '2026-12-02', `first=${afterDate.checkOutFirst}`);
   check('房间下拉每间房都有可用状态', afterDate.roomOptions && afterDate.roomOptions.filter(o => o.t !== '请选择房间').length === 5 && afterDate.roomOptions.some(o => o.t.includes('空房可订')), afterDate.roomOptions && afterDate.roomOptions.map(o => `${o.t}${o.d ? '(x)' : ''}`).join(' | '));
   await page.screenshot({ path: path.join(OUT, 'r3-03-room-picked.png') });
 

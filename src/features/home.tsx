@@ -13,6 +13,7 @@ import { ServiceType, BookingStatus } from '@/types/booking';
 import { WEIGHT_RANGES } from '@/lib/constants';
 import { PriceMenu, type ServiceMenu } from '@/components/PriceMenu';
 import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
+import { BookingDateOnlyPicker } from '@/components/BookingDateOnlyPicker';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -492,6 +493,13 @@ export default function CustomerPage() {
     const t = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1);
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   })();
+
+  // 入住日期改迟咗 → 原本嘅退房日期可能早过入住日，清掉等客人重新拣
+  useEffect(() => {
+    if (checkOutDate && minCheckOutDate && checkOutDate < minCheckOutDate) {
+      setCheckOutDate('');
+    }
+  }, [checkOutDate, minCheckOutDate]);
 
   const promoStep = (el: HTMLElement) => {
     const first = el.firstElementChild as HTMLElement | null;
@@ -1261,20 +1269,14 @@ export default function CustomerPage() {
                   </p>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">退房日期 *</label>
-                  <input
-                    type="date"
-                    required
-                    min={minCheckOutDate}
-                    value={checkOutDate}
-                    onChange={(e) => setCheckOutDate(e.target.value)}
-                    className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-                  />
-                  <p className="mt-1.5 text-[12px] text-gray-500">
-                    退房当日房间会自动放空，之后就可以再订。
-                  </p>
-                </div>
+                <BookingDateOnlyPicker
+                  heading="退房日期 *"
+                  dateLabel="退房日期"
+                  date={checkOutDate}
+                  minDate={minCheckOutDate}
+                  hint="退房当日房间会自动放空，之后就可以再订。"
+                  onChange={setCheckOutDate}
+                />
               </>
             )}
             {/* ROOM-FIELDS-END */}
