@@ -11,6 +11,11 @@ import { useBookings } from '@/hooks/useBookings';
 import { Booking, BookingStatus, ServiceType } from '@/types/booking';
 import { loginStaff } from '@/lib/booking-api';
 import { statusShareText } from '@/lib/eta';
+import {
+  BOARDING_STATUS_PRESETS,
+  appendBoardingDiaryEntry,
+  parseBoardingDiary,
+} from '@/lib/boarding-diary';
 
 const STAFF_SESSION_KEY = 'jingangchong_staff_session';
 
@@ -32,7 +37,12 @@ type RoomInfo = { name: string; type: string; capacity: string; price: string; o
 function CopyStatusLinkButton({ booking, wide = false }: { booking: Booking; wide?: boolean }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    const text = statusShareText(window.location.origin, booking.petName, booking.id);
+    const text = statusShareText(
+      window.location.origin,
+      booking.petName,
+      booking.id,
+      booking.serviceType,
+    );
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -45,6 +55,83 @@ function CopyStatusLinkButton({ booking, wide = false }: { booking: Booking; wid
     <Button variant="secondary" size="small" className={wide ? 'w-full' : 'flex-1'} onClick={copy}>
       {copied ? '✓ 已复制' : '复制状态链接'}
     </Button>
+  );
+}
+
+/** 寄养日记快捷发布（写入现有 notes 字段，不改飞书表结构） */
+function BoardingDiaryComposer({
+  booking,
+  onPost,
+}: {
+  booking: Booking;
+  onPost: (id: string, nextNotes: string) => Promise<void>;
+}) {
+  const [selected, setSelected] = useState<string>(BOARDING_STATUS_PRESETS[0]);
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [savedTip, setSavedTip] = useState(false);
+  const entries = parseBoardingDiary(booking.notes);
+
+  const handlePost = async () => {
+    if (!selected || saving) return;
+    setSaving(true);
+    try {
+      const nextNotes = appendBoardingDiaryEntry(booking.notes, selected, note);
+      await onPost(booking.id, nextNotes);
+      setNote('');
+      setSavedTip(true);
+      window.setTimeout(() => setSavedTip(false), 2000);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="mb-4 rounded-xl bg-brand-v3-cream/80 border border-[#E6DCCB] p-3">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs font-semibold text-brand-v3-navy">寄养日记更新</span>
+        {savedTip && <span className="text-xs text-brand-v3-success font-medium">已发布到状态卡</span>}
+      </div>
+      <div className="flex flex-wrap gap-1.5 mb-2">
+        {BOARDING_STATUS_PRESETS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => setSelected(preset)}
+            className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+              selected === preset
+                ? 'bg-brand-v3-navy text-[#FAF6EE]'
+                : 'bg-white text-brand-v3-navy border border-[#E6DCCB]'
+            }`}
+          >
+            {preset}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="补充一句（选填，如：刚吃完一碗粮）"
+          className="flex-1 min-w-0 rounded-lg bg-white border border-[#E6DCCB] px-2.5 py-1.5 text-xs text-brand-v3-ink"
+        />
+        <Button size="small" onClick={handlePost} disabled={saving}>
+          {saving ? '发布中' : '发布日记'}
+        </Button>
+      </div>
+      {entries.length > 0 && (
+        <div className="mt-2.5 pt-2 border-t border-[#E6DCCB]/70 space-y-1">
+          {entries.slice(0, 2).map((entry, idx) => (
+            <p key={`${entry.time}-${idx}`} className="text-xs text-[#6B6157] truncate">
+              <span className="font-mono mr-1.5">{entry.time}</span>
+              <span className="font-medium text-brand-v3-navy">{entry.status}</span>
+              {entry.note ? ` · ${entry.note}` : ''}
+            </p>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -401,6 +488,7 @@ export default function StaffPage() {
     getStepsWithStatus,
     serverError,
     reloadFromServer,
+    updateBooking,
   } = useBookings(staffToken);
 
   const handleLogout = () => {
@@ -656,11 +744,19 @@ export default function StaffPage() {
                         
                         {/* 寄养：冇洗护／造型嘅步骤进度，改显示房间安排 */}
                         {booking.serviceType === ServiceType.BOARDING ? (
-                          <RoomAssign
-                            booking={booking}
-                            token={staffToken}
-                            onSaved={() => reloadFromServer?.()}
-                          />
+                          <>
+                            <RoomAssign
+                              booking={booking}
+                              token={staffToken}
+                              onSaved={() => reloadFromServer?.()}
+                            />
+                            <BoardingDiaryComposer
+                              booking={booking}
+                              onPost={async (id, nextNotes) => {
+                                await updateBooking(id, { notes: nextNotes });
+                              }}
+                            />
+                          </>
                         ) : (
                           <>
                             {/* Progress Section */}

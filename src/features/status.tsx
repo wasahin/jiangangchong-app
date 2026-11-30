@@ -5,9 +5,11 @@ import { NeumorphicCard } from '@/components/NeumorphicCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Navigation } from '@/components/Navigation';
 import { BrandPaw } from '@/components/BookingUI';
+import { BoardingStatusCard } from '@/components/BoardingStatusCard';
 import { BookingStatus, ServiceType } from '@/types/booking';
 import { GROOMING_STAGES, WEIGHT_RANGES } from '@/lib/constants';
 import { estimateRemaining, STORE_INFO } from '@/lib/eta';
+import { parseBoardingDiary } from '@/lib/boarding-diary';
 
 function parseText(value: any): string {
   if (!value) return '';
@@ -136,6 +138,8 @@ function StatusPageContent() {
 
   const progress = calculateProgress(booking);
   const currentStepName = getCurrentStepName(booking);
+  const isBoarding = parseText(booking.serviceType) === ServiceType.BOARDING;
+  const boardingEntries = isBoarding ? parseBoardingDiary(parseText(booking.notes)) : [];
   const eta = estimateRemaining({
     serviceType: parseText(booking.serviceType),
     currentStep: booking.currentStep,
@@ -156,10 +160,22 @@ function StatusPageContent() {
       <div className="max-w-lg mx-auto space-y-4">
         
         <div className="text-center py-4">
-          <h1 className="text-xl font-bold text-gray-900">{parseText(booking.petName)}的洗护进度</h1>
-          <p className="text-xs text-gray-500 mt-1">实时追踪洗护进度</p>
+          <h1 className="text-xl font-bold text-gray-900">
+            {parseText(booking.petName)}的{isBoarding ? '寄养日记' : '洗护进度'}
+          </h1>
+          <p className="text-xs text-gray-500 mt-1">
+            {isBoarding ? '实时查看毛孩寄养动态' : '实时追踪洗护进度'}
+          </p>
         </div>
 
+        {isBoarding ? (
+          <BoardingStatusCard
+            petName={parseText(booking.petName)}
+            status={booking.status}
+            bookingId={booking.id}
+            entries={boardingEntries}
+          />
+        ) : (
         <NeumorphicCard
           customShadow="0 0 0 1px #E6DCCB"
           customBackground="#FAF6EE"
@@ -257,6 +273,7 @@ function StatusPageContent() {
             </div>
           </div>
         </NeumorphicCard>
+        )}
 
         <NeumorphicCard>
           <h3 className="text-sm font-semibold text-gray-900 mb-3">预约信息</h3>

@@ -45,6 +45,12 @@ export function estimateRemaining(b: {
 }
 
 /** 状态链接 + 话术，员工直接贴落微信。 */
-export function statusShareText(origin: string, petName: string, id: string): string {
-  return `${petName}的洗护进度：${origin}/status?booking=${encodeURIComponent(id)}`;
+export function statusShareText(
+  origin: string,
+  petName: string,
+  id: string,
+  serviceType?: string,
+): string {
+  const label = serviceType === ServiceType.BOARDING ? '寄养日记' : '洗护进度';
+  return `${petName}的${label}：${origin}/status?booking=${encodeURIComponent(id)}`;
 }
