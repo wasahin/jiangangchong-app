@@ -12,6 +12,7 @@ import { useBookings } from '@/hooks/useBookings';
 import { ServiceType, BookingStatus } from '@/types/booking';
 import { WEIGHT_RANGES } from '@/lib/constants';
 import { PriceMenu, type ServiceMenu } from '@/components/PriceMenu';
+import { BookingDateTimePicker } from '@/components/BookingDateTimePicker';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -672,7 +673,7 @@ export default function CustomerPage() {
       serviceType: serviceType ?? previous.serviceType,
       notes: note || previous.notes,
     }));
-    const dateInput = document.querySelector('#booking-form input[type="date"]');
+    const dateInput = document.querySelector('#booking-date-time');
     if (dateInput) {
       dateInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } else {
@@ -1225,42 +1226,18 @@ export default function CustomerPage() {
               </select>
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">预约日期 *</label>
-                <input
-                  type="date"
-                  required
-                  value={formData.bookingDate}
-                  onChange={(e) => setFormData({ ...formData, bookingDate: e.target.value })}
-                  className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">预约时间 *</label>
-                <select
-                  required
-                  value={formData.bookingTime}
-                  onChange={(e) => setFormData({ ...formData, bookingTime: e.target.value })}
-                  className="w-full px-4 py-3 bg-brand-v3-cream border border-white/50 rounded-neumo-button shadow-neumo-pressed-sm focus:outline-none focus:ring-2 focus:ring-brand-v3-gold transition-all text-gray-900"
-                >
-                  <option value="">选择时间</option>
-                  {generateTimeOptions().map(time => {
-                    const isBooked = bookedSlots.has(time);
-                    return (
-                      <option 
-                        key={time} 
-                        value={time}
-                        disabled={isBooked}
-                        className={isBooked ? 'text-gray-400 bg-gray-100 cursor-not-allowed' : ''}
-                      >
-                        {time} {isBooked && '(已预约)'}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
+            <BookingDateTimePicker
+              date={formData.bookingDate}
+              time={formData.bookingTime}
+              times={generateTimeOptions()}
+              bookedSlots={bookedSlots}
+              onDateChange={(bookingDate) => setFormData(previous => ({
+                ...previous,
+                bookingDate,
+                bookingTime: getBookedTimeSlots(bookingDate).has(previous.bookingTime) ? '' : previous.bookingTime,
+              }))}
+              onTimeChange={(bookingTime) => setFormData(previous => ({ ...previous, bookingTime }))}
+            />
             
             {/* ROOM-FIELDS-BEGIN 2026-11-27 用户确认新增：寄养拣房 + 退房日期 */}
             {formData.serviceType === ServiceType.BOARDING && (

@@ -68,6 +68,10 @@ const grab = (s) => {
 const stripOptions = (s) => s.split('\n').filter((l) => !l.trim().startsWith('<option')).join('\n');
 const stripRoomFields = (s) =>
   s.replace(/^[ \t]*\{\/\* ROOM-FIELDS-BEGIN[\s\S]*?\/\* ROOM-FIELDS-END \*\/\}[ \t]*\r?\n(\r?\n)?/m, '');
+// Owner-approved date/time presentation replacement; all other fields remain frozen.
+const stripDateTime = (s) => s
+  .replace(/            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">\s*<div>\s*<label[^>]*>预约日期[\s\S]*?<\/select>\s*<\/div>\s*<\/div>/, 'DATE_TIME_PICKER')
+  .replace(/            <BookingDateTimePicker[\s\S]*?\n            \/>/, 'DATE_TIME_PICKER');
 const formNow = grab(now);
 const formBase = baseline('form.txt');
 if (!formNow) {
@@ -76,8 +80,8 @@ if (!formNow) {
   check('基线快照存在（跑 node verify/update-baseline.js 生成）', false);
 } else {
   check(
-    '表單區塊完全冇改動（淨係加咗服务类型选项同寄养两个新欄位）',
-    stripOptions(stripRoomFields(formNow)) === stripOptions(stripRoomFields(formBase)),
+    '表單其余欄位未改（日期时间改为用户指定布局）',
+    stripOptions(stripRoomFields(stripDateTime(formNow))) === stripOptions(stripRoomFields(stripDateTime(formBase))),
     `now ${stripOptions(stripRoomFields(formNow)).length} bytes / base ${stripOptions(stripRoomFields(formBase)).length} bytes`,
   );
 }

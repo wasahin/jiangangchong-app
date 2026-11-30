@@ -421,3 +421,20 @@ html.dark .price-title-rule span { background: var(--brand-gold); }
   .price-extras-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .price-boarding-layout { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
 }
+
+/* Booking date strip and time slots use the existing brand palette. */
+.booking-date-time { min-width: 0; color: var(--brand-text); border-block: 1px solid var(--brand-border); padding-block: 18px; letter-spacing: 0; }
+.booking-calendar-trigger { color: var(--brand-text-muted); padding-inline: 6px; font-size: 12px; }
+.booking-date-navigation { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; align-items: center; gap: 4px; }
+.booking-date-arrow { width: 24px; height: 44px; color: var(--brand-text-muted); }
+.booking-date-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; min-height: 56px; }
+.booking-date-option { display: flex; flex-direction: column; gap: 3px; height: 56px; padding: 4px 0; border: 1px solid transparent; color: var(--brand-text-muted); border-radius: 6px; }
+.booking-date-option[aria-pressed="true"] { border-color: var(--brand-gold); background: var(--brand-cream); color: var(--brand-navy); }
+.booking-time-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.booking-time-option { height: 38px; padding-inline: 0; border-radius: 6px; background: var(--brand-cream); color: var(--brand-navy); font-variant-numeric: tabular-nums; }
+.booking-time-option[aria-pressed="true"] { background: var(--brand-gold); color: var(--brand-ink); }
+.booking-time-option:disabled { text-decoration: line-through; opacity: 0.4; }
+.booking-date-option:hover, .booking-time-option:not(:disabled):hover { background: var(--brand-gold); color: var(--brand-ink); }
+html.dark .booking-date-time { color: var(--brand-cream); }
+html.dark .booking-calendar-trigger, html.dark .booking-date-arrow, html.dark .booking-date-option { color: var(--brand-gold); }
+html.dark .booking-date-option[aria-pressed="true"] { color: var(--brand-navy); }
