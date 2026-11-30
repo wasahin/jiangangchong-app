@@ -17,7 +17,7 @@ import { BookingDateOnlyPicker } from '@/components/BookingDateOnlyPicker';
 import { bookedTimeSlots } from '@/lib/booking-slots';
 import { ServiceHighlightCarousel } from '@/components/ServiceHighlightCarousel';
 import groomingMascot from '@/assets/grooming-mascot.webp.asset.json';
-import welcomeMascotBathtub from '@/assets/welcome-mascot-bathtub.webp.asset.json';
+import welcomeMascotSofa from '@/assets/welcome-mascot-sofa.webp.asset.json';
 
 /** 房态资料：由 /api/public/rooms 提供，公开接口、唔含任何客人资料 */
 type RoomInfo = {
@@ -841,8 +841,8 @@ export default function CustomerPage({
               <p className="brand-welcome-bubble">欢迎来到，今天也要舒服自在。</p>
             </div>
             <img
-              src={welcomeMascotBathtub.url}
-              alt="金刚宠蓝衬衫吉祥物在浴缸里享受泡泡浴"
+              src={welcomeMascotSofa.url}
+              alt="金刚宠蓝衬衫吉祥物坐在沙发上，前方茶几摆着水果汽水"
               className="brand-welcome-mascot"
               draggable={false}
             />

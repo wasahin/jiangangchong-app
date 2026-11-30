@@ -295,7 +295,7 @@ check('时间选择默认只显示第一行，其余收起在更多时段按钮'
 
 console.log('\n=== 14. 品牌吉祥物与精洗推介轮播 ===');
 const highlightsSrc = read('src/components/ServiceHighlightCarousel.tsx');
-check('使用店主指定的两款 2D 吉祥物且保留原版 logo', now.includes('grooming-mascot.webp.asset.json') && now.includes('welcome-mascot-bathtub.webp.asset.json') && now.includes('/logo-jingangchong-mark.png'));
+check('使用店主指定的两款 2D 吉祥物且保留原版 logo', now.includes('grooming-mascot.webp.asset.json') && now.includes('welcome-mascot-sofa.webp.asset.json') && now.includes('/logo-jingangchong-mark.png'));
 check('热门服务下方有独立精洗推介轮播', now.includes('<ServiceHighlightCarousel />') && highlightsSrc.includes('ROTATION_MS = 5000'));
 check('轮播包含两张精洗原图并支持点击放大', highlightsSrc.includes('premium-wash-care.webp.asset.json') && highlightsSrc.includes('herbal-wash-care.webp.asset.json') && highlightsSrc.includes('setZoomImage(current.image)'));
 check('轮播支持减少动态效果偏好', highlightsSrc.includes('prefers-reduced-motion: reduce'));
