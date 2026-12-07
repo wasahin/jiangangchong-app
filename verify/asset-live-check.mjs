@@ -7,11 +7,21 @@
  *   但每张图都 404，页面出现破图 + alt 文字重叠。
  *   之前嘅 live 验收只查 API / 飞书行为，捉唔到呢类问题；只有逐张图查先会。
  *
- * 用法: node verify/asset-live-check.mjs https://host [route ...]
+ * 另外要处理「alias 未切到新 deployment」：Pages 部署完，pages.dev 正式别名可能要几秒
+ * 先指向新 build。直接查会验到旧 build（旧的 /__l5e/... 图当然 404），变成误报。
+ * 所以这里会一直重试到 alias 稳定为止。
+ *
+ * 用法: node verify/asset-live-check.mjs https://host [--manifest asset-manifest.json] [route ...]
  * 退出码: 0 = 全部 load 得到；1 = 有图 load 唔到。
  */
-const BASE = (process.argv[2] || 'http://localhost:8899').replace(/\/+$/, '');
-const ROUTES = process.argv.length > 3 ? process.argv.slice(3) : ['/', '/booking', '/staff', '/yellowwhite', '/status'];
+const args = process.argv.slice(2);
+const manifestFlag = args.indexOf('--manifest');
+const manifestFile = manifestFlag >= 0 ? args[manifestFlag + 1] : null;
+const positional = args.filter((a, i) => !a.startsWith('--') && !(manifestFlag >= 0 && i === manifestFlag + 1));
+
+const BASE = (positional[0] || 'http://localhost:8899').replace(/\/+$/, '');
+const ROUTES = positional.length > 1 ? positional.slice(1) : ['/', '/booking', '/staff', '/yellowwhite', '/status'];
+const WAIT_MS = Number(process.env.ASSET_CHECK_WAIT_MS || 150000);
 
 const failures = [];
 let checked = 0;
@@ -25,7 +35,7 @@ async function safeFetch(url, init, attempts = 3) {
       return await fetch(url, init);
     } catch (e) {
       lastError = e;
-      await sleep(400 * (i + 1));
+      await sleep(800 * (i + 1));
     }
   }
   throw lastError;
@@ -48,34 +58,62 @@ function isExternalAsset(ref) {
   return /^https?:\/\/(fonts|images|cdn)\./i.test(ref);
 }
 
-for (const route of ROUTES) {
-  const url = BASE + route;
-  let html;
+async function checkRef(route, ref) {
+  if (!ref || ref.startsWith('data:') || ref.startsWith('#') || isExternalAsset(ref)) return null;
+  const abs = ref.startsWith('http') ? ref : new URL(ref, BASE).href;
+  checked++;
   try {
-    const res = await safeFetch(url, { redirect: 'follow' });
-    html = await res.text();
+    let res = await safeFetch(abs, { method: 'HEAD' });
     if (!res.ok) {
-      failures.push(`${route}  ->  HTTP ${res.status}`);
-      continue;
+      res = await safeFetch(abs, {});
+      if (!res.ok) return `${route}  ${ref}  ->  HTTP ${res.status}`;
     }
   } catch (e) {
-    failures.push(`${route}  ->  ${e.message}`);
-    continue;
+    return `${route}  ${ref}  ->  ${e.message}`;
   }
+  return null;
+}
 
-  for (const ref of collect(html)) {
-    if (!ref || ref.startsWith('data:') || ref.startsWith('#') || isExternalAsset(ref)) continue;
-    const abs = ref.startsWith('http') ? ref : new URL(ref, BASE).href;
-    checked++;
+// 每个 route：一直重试到该 route 嘅图全部 load 得到（等 alias 切到新 build）。
+for (const route of ROUTES) {
+  const deadline = Date.now() + WAIT_MS;
+  let bad = [];
+  for (;;) {
+    bad = [];
+    let html = '';
     try {
-      let res = await safeFetch(abs, { method: 'HEAD' });
-      if (!res.ok) {
-        res = await safeFetch(abs, {});
-        if (!res.ok) failures.push(`${route}  ${ref}  ->  HTTP ${res.status}`);
-      }
+      const res = await safeFetch(BASE + route, { redirect: 'follow' });
+      html = await res.text();
+      if (!res.ok) bad.push(`${route}  ->  HTTP ${res.status}`);
     } catch (e) {
-      failures.push(`${route}  ${ref}  ->  ${e.message}`);
+      bad.push(`${route}  ->  ${e.message}`);
     }
+    if (!bad.length) {
+      for (const ref of collect(html)) {
+        const problem = await checkRef(route, ref);
+        if (problem) bad.push(problem);
+      }
+    }
+    if (!bad.length) break;
+    if (Date.now() >= deadline) break;
+    console.log(`  … ${route} 仲有 ${bad.length} 个图片未 load 到，等 alias 切新 build…`);
+    await sleep(5000);
+  }
+  failures.push(...bad);
+}
+
+// manifest：连 client-side 先 render 嘅图（价目表分页）都查得到
+if (manifestFile) {
+  let manifest = [];
+  try {
+    manifest = JSON.parse(await (await import('node:fs/promises')).readFile(manifestFile, 'utf8'));
+  } catch (e) {
+    failures.push(`manifest 读唔到: ${manifestFile} (${e.message})`);
+  }
+  for (const entry of manifest) {
+    const ref = typeof entry === 'string' ? entry : entry.url;
+    const problem = await checkRef('manifest', ref);
+    if (problem) failures.push(problem);
   }
 }
 

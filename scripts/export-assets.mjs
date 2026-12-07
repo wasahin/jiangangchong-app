@@ -2,9 +2,11 @@ import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// Lovable 喺自己 sandbox 用 /__l5e/assets-v1/<asset_id>/<file> 做 asset proxy。
-// Cloudflare Pages **唔会伺服 `_` 开头嘅路径**（只有 `_worker.js` / `_headers` / `_redirects`
-// 有特權），所以自建部署一定要换一条路径，否则 build 成功、HTML 都出咗，但每张图都 404。
+// 自建部署嘅图片路径：
+//   1) Cloudflare Pages 唔会伺服 `_` 开头嘅路径（只有 _worker.js / _headers / _redirects 有特權），
+//      所以唔可以用 Lovable 嘅 /__l5e/assets-v1/...。
+//   2) Cloudflare Pages 嘅 worker 只会伺服 **build 当时存在嘅** 静态资源（asset manifest）。
+//      图片一定要喺 build 之前放进 public/，唔係 build 之后先落去 dist/ —— 否则线上 404。
 const LOVABLE_PREFIX = '/__l5e/assets-v1/';
 const SELF_HOST_PREFIX = '/assets-v1/';
 
@@ -62,7 +64,8 @@ export async function rewriteAssetUrls({ source }) {
   return rewritten;
 }
 
-// 把 Lovable CDN 嘅图片落成本地档，放喺 output 之下嘅 /assets-v1/...。
+// 把 Lovable CDN 嘅图片落成本地档（output 之下嘅 /assets-v1/...）。
+// output 要系 build 之前嘅 public/，咁图片先会入 worker 嘅 asset manifest。
 export async function exportAssets({ source, output, origin, fetchAsset = fetch }) {
   const exported = [];
   for (const file of await referencedAssets({ source })) {
@@ -81,7 +84,13 @@ export async function exportAssets({ source, output, origin, fetchAsset = fetch 
     if (bytes.byteLength !== asset.size) throw new Error(`Incomplete asset download: ${file}`);
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, bytes);
-    exported.push(selfHostUrl(asset));
+    exported.push({
+      url: selfHostUrl(asset),
+      asset_id: asset.asset_id,
+      filename: asset.original_filename,
+      size: asset.size,
+      content_type: asset.content_type,
+    });
   }
   return exported;
 }
@@ -92,10 +101,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const rewritten = await rewriteAssetUrls({ source: target || 'src' });
     console.log(`Rewrote ${rewritten.length} asset pointer(s) to ${SELF_HOST_PREFIX}`);
     for (const { file, url } of rewritten) console.log(`  ${file} -> ${url}`);
-  } else {
+  } else if (mode === 'fetch' || mode === 'export') {
     const origin = process.env['LOVABLE_ASSET_ORIGIN'];
     if (!origin) throw new Error('LOVABLE_ASSET_ORIGIN must point to the public Lovable preview or published site');
-    const urls = await exportAssets({ source: 'src', output: target || 'dist', origin });
-    console.log(`Exported ${urls.length} CDN assets for self-hosting`);
+    const output = target || (mode === 'fetch' ? 'public' : 'dist');
+    const exported = await exportAssets({ source: 'src', output, origin });
+    const manifestFile = process.env['ASSET_MANIFEST'] || 'asset-manifest.json';
+    await writeFile(manifestFile, `${JSON.stringify(exported, null, 2)}\n`, 'utf8');
+    console.log(`Exported ${exported.length} CDN assets for self-hosting into ${output}${SELF_HOST_PREFIX}`);
+    console.log(`Manifest written to ${manifestFile}`);
+  } else {
+    throw new Error('Usage: export-assets.mjs <fetch|export|rewrite> [target]');
   }
 }

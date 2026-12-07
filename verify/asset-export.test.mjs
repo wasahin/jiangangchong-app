@@ -8,7 +8,7 @@ import { exportAssets, rewriteAssetUrls, selfHostUrl } from '../scripts/export-a
 async function fixture(run) {
   const root = await mkdtemp(path.join(tmpdir(), 'asset-export-'));
   const source = path.join(root, 'src');
-  const output = path.join(root, 'dist');
+  const output = path.join(root, 'public');
   await mkdir(path.join(source, 'assets'), { recursive: true });
   await writeFile(path.join(source, 'card.tsx'), "import picture from '@/assets/pet.png.asset.json';");
   await writeFile(path.join(source, 'assets/pet.png.asset.json'), JSON.stringify({
@@ -27,8 +27,9 @@ const okFetch = async () => new Response(new Uint8Array([1, 2, 3]), { headers: {
 
 test('exports referenced pictures under the Pages-servable path and ignores unused legacy pointers', async () => {
   await fixture(async options => {
-    const urls = await exportAssets({ ...options, fetchAsset: okFetch });
-    assert.deepEqual(urls, ['/assets-v1/pet/pet.png']);
+    const exported = await exportAssets({ ...options, fetchAsset: okFetch });
+    assert.equal(exported.length, 1);
+    assert.equal(exported[0].url, '/assets-v1/pet/pet.png');
     assert.deepEqual([...await readFile(path.join(options.output, 'assets-v1/pet/pet.png'))], [1, 2, 3]);
   });
 });
@@ -41,8 +42,8 @@ test('rewrites the asset pointer so the built page asks for the self-host path',
     const pointer = JSON.parse(await readFile(path.join(options.source, 'assets/pet.png.asset.json'), 'utf8'));
     assert.equal(pointer.url, '/assets-v1/pet/pet.png');
     // 改写之后仍然要攞得到原图（download URL 由 asset_id 重建，唔靠 url 字段）
-    const urls = await exportAssets({ ...options, fetchAsset: okFetch });
-    assert.deepEqual(urls, ['/assets-v1/pet/pet.png']);
+    const exported = await exportAssets({ ...options, fetchAsset: okFetch });
+    assert.equal(exported[0].url, '/assets-v1/pet/pet.png');
   });
 });
 

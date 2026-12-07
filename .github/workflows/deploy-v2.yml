@@ -76,6 +76,13 @@ jobs:
       # Cloudflare Pages 唔会伺服 `_` 开头嘅路径；Lovable 嘅 asset pointer 指向
       # /__l5e/assets-v1/...，所以 build 之前先改写成 /assets-v1/...。
       # Lovable 自己嘅 sandbox build 唔会行呢一步，所以佢嘅 preview 照旧用 /__l5e/...。
+      # Cloudflare Pages 嘅 worker 只会伺服 build 当时存在嘅静态资源（asset manifest）。
+      # 所以图片一定要喺 build 之前放进 public/ —— build 之后先落去 dist/ 线上就係 404。
+      - name: Fetch CDN pictures for self-hosting (before build)
+        env:
+          LOVABLE_ASSET_ORIGIN: https://id-preview--e2a4193e-70cd-448b-a942-68179b31e968.lovable.app
+        run: node scripts/export-assets.mjs fetch public
+
       - name: Rewrite CDN asset URLs to a Pages-servable path
         run: node scripts/export-assets.mjs rewrite src
 
@@ -95,12 +102,9 @@ jobs:
           test -f dist/_worker.js/index.js || (echo "dist/_worker.js/index.js missing" && exit 1)
           echo "✓ dist/_worker.js/index.js 就位"
           test -d dist/homepage-promo || (echo "dist/homepage-promo missing" && exit 1)
+          test -d dist/assets-v1 || (echo "dist/assets-v1 missing (pictures must be fetched BEFORE build)" && exit 1)
+          find dist/assets-v1 -type f | head -20
           ls dist/_worker.js | head -20
-
-      - name: Include CDN pictures for self-hosting
-        env:
-          LOVABLE_ASSET_ORIGIN: https://id-preview--e2a4193e-70cd-448b-a942-68179b31e968.lovable.app
-        run: bun scripts/export-assets.mjs dist
 
       - name: Check no secret in browser bundle
         env:
@@ -130,12 +134,7 @@ jobs:
       #（Cloudflare Pages 唔会伺服 `_` 开头嘅路径 -> 破图 + alt 文字重叠）。
       - name: Verify every picture actually loads
         run: |
-          for i in $(seq 1 12); do
-            if curl -sf "https://$PROJECT.pages.dev/api/public/rooms" -o /dev/null; then break; fi
-            echo "waiting for $PROJECT.pages.dev ... ($i)"
-            sleep 5
-          done
-          node verify/asset-live-check.mjs "https://$PROJECT.pages.dev"
+          node verify/asset-live-check.mjs "https://$PROJECT.pages.dev" --manifest asset-manifest.json
 
       # 部署完即刻做真嘅线上核实：真係落一单入飞书（**测试表**）、验员工鉴权、
       # 验房态写入要员工 token，最后清走测试记录。
