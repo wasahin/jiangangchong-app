@@ -73,6 +73,12 @@ jobs:
           cd verify && npm install --no-audit --no-fund && npm run contract
           node --test asset-export.test.mjs
 
+      # Cloudflare Pages 唔会伺服 `_` 开头嘅路径；Lovable 嘅 asset pointer 指向
+      # /__l5e/assets-v1/...，所以 build 之前先改写成 /assets-v1/...。
+      # Lovable 自己嘅 sandbox build 唔会行呢一步，所以佢嘅 preview 照旧用 /__l5e/...。
+      - name: Rewrite CDN asset URLs to a Pages-servable path
+        run: node scripts/export-assets.mjs rewrite src
+
       - name: Build (Cloudflare Pages output in dist/)
         env:
           NITRO_PRESET: cloudflare_pages
@@ -119,6 +125,17 @@ jobs:
 
       - name: Deploy
         run: npx wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main
+
+      # 逐張圖檢查：build 成功 + HTTP 200 都唔代表圖真係 load 得到
+      #（Cloudflare Pages 唔会伺服 `_` 开头嘅路径 -> 破图 + alt 文字重叠）。
+      - name: Verify every picture actually loads
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf "https://$PROJECT.pages.dev/api/public/rooms" -o /dev/null; then break; fi
+            echo "waiting for $PROJECT.pages.dev ... ($i)"
+            sleep 5
+          done
+          node verify/asset-live-check.mjs "https://$PROJECT.pages.dev"
 
       # 部署完即刻做真嘅线上核实：真係落一单入飞书（**测试表**）、验员工鉴权、
       # 验房态写入要员工 token，最后清走测试记录。
